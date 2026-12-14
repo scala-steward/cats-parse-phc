@@ -60,8 +60,27 @@ object BcryptSuite extends FunSuite {
       Right(Some("6")),
       Bcrypt
         .parse("$2a$06$DCq7YPn5Rq63x1Lad4cll.TV4S6ytwfsfvkgY8jIucDrjc8deX1s.")
-        .map(_.toPhc.param("r"))
+        .flatMap(_.toPhc)
+        .map(_.param("r"))
     )
+  }
+
+  test("Bcrypt.toPhc.version") {
+    val rest = "$06$DCq7YPn5Rq63x1Lad4cll.TV4S6ytwfsfvkgY8jIucDrjc8deX1s."
+    expect(Bcrypt.parse("$2" + rest).flatMap(_.toPhc).isLeft) &&
+    expect(Bcrypt.parse("$2x" + rest).flatMap(_.toPhc).isLeft) &&
+    expect.same(
+      Right("$2b" + rest),
+      Bcrypt.parse("$2y" + rest).flatMap(_.toPhc).flatMap(Bcrypt.fromPhc).map(_.show)
+    )
+  }
+
+  test("BcryptVersion.toPhc") {
+    expect(BcryptVersion.`2`.toPhc.isLeft) &&
+    expect(BcryptVersion.`2x`.toPhc.isLeft) &&
+    expect.same(Right("97"), BcryptVersion.`2a`.toPhc.map(_.value)) &&
+    expect.same(Right("98"), BcryptVersion.`2b`.toPhc.map(_.value)) &&
+    expect.same(Right("98"), BcryptVersion.`2y`.toPhc.map(_.value))
   }
 
   test("BcryptCost.show") {
@@ -95,7 +114,7 @@ object BcryptSuite extends FunSuite {
   def roundtrips(bcrypt: String*): Expectations =
     forEach(bcrypt.toList) { bcrypt =>
       val parsed = Bcrypt.parse(bcrypt)
-      val roundtrip = parsed.map(_.toPhc).flatMap(Bcrypt.fromPhc)
+      val roundtrip = parsed.flatMap(_.toPhc).flatMap(Bcrypt.fromPhc)
       expect.same(Right(bcrypt), parsed.map(_.show)) &&
       expect.same(Right(bcrypt), roundtrip.map(_.show))
     }

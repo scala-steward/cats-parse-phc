@@ -22,7 +22,7 @@ import cats.Show
 import cats.parse.Parser
 
 sealed abstract case class BcryptVersion(value: String) {
-  def toPhc: PhcVersion
+  def toPhc: Either[PhcError, PhcVersion]
 
   final def show: String =
     value
@@ -31,33 +31,36 @@ sealed abstract case class BcryptVersion(value: String) {
 object BcryptVersion {
   val `2`: BcryptVersion =
     new BcryptVersion("2") {
-      override val toPhc: PhcVersion =
-        safe(PhcVersion("97"))
+      override val toPhc: Either[PhcError, PhcVersion] =
+        unsupported(value)
     }
 
   val `2a`: BcryptVersion =
     new BcryptVersion("2a") {
-      override val toPhc: PhcVersion =
-        safe(PhcVersion("97"))
+      override val toPhc: Either[PhcError, PhcVersion] =
+        PhcVersion("97")
     }
 
   val `2b`: BcryptVersion =
     new BcryptVersion("2b") {
-      override val toPhc: PhcVersion =
-        safe(PhcVersion("98"))
+      override val toPhc: Either[PhcError, PhcVersion] =
+        PhcVersion("98")
     }
 
   val `2x`: BcryptVersion =
     new BcryptVersion("2x") {
-      override val toPhc: PhcVersion =
-        safe(PhcVersion("98"))
+      override val toPhc: Either[PhcError, PhcVersion] =
+        unsupported(value)
     }
 
   val `2y`: BcryptVersion =
     new BcryptVersion("2y") {
-      override val toPhc: PhcVersion =
-        safe(PhcVersion("98"))
+      override val toPhc: Either[PhcError, PhcVersion] =
+        PhcVersion("98")
     }
+
+  private def unsupported(version: String): Either[PhcError, PhcVersion] =
+    Left(PhcError(s"Unsupported BcryptVersion for PhcVersion: $version"))
 
   def apply(version: String): Either[PhcError, BcryptVersion] =
     version match {
@@ -70,11 +73,13 @@ object BcryptVersion {
     }
 
   /**
-    * Returns bcrypt 2a for version 97 and bcrypt 2b for version 98.
+    * Returns bcrypt 2a for version 97 and bcrypt 2b for version 98,
+    * following `@phc/bcrypt`, where 97 and 98 are the character codes
+    * of `a` and `b`.
     *
-    * Note bcrypt versions 2 and 2a use 97 for [[PhcVersion]], while
-    * bcrypt versions 2b, 2x, and 2y use 98 for [[PhcVersion]]. This
-    * means the conversion between [[Bcrypt]] and [[Phc]] is lossy.
+    * Note bcrypt 2y (the same algorithm as 2b) also uses 98, so it is
+    * returned as 2b, while bcrypt versions 2 and 2x have no version
+    * for [[PhcVersion]] and fail to convert.
     */
   def fromPhc(version: PhcVersion): Either[PhcError, BcryptVersion] =
     version.value match {

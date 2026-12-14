@@ -38,7 +38,7 @@ sealed abstract class Bcrypt {
 
   def show: String
 
-  def toPhc: Phc
+  def toPhc: Either[PhcError, Phc]
 }
 
 object Bcrypt {
@@ -97,14 +97,16 @@ object Bcrypt {
         .map { case (name, value) => s"$name = $value" }
         .mkString(s"Bcrypt(", ", ", ")")
 
-    override def toPhc: Phc =
-      Phc.withHash(
-        id = Bcrypt.phcId,
-        version = Some(version.toPhc),
-        params = safe(PhcParams(List(cost.toPhc))),
-        salt = salt.toPhc,
-        hash = hash.toPhc
-      )
+    override def toPhc: Either[PhcError, Phc] =
+      version.toPhc.map { phcVersion =>
+        Phc.withHash(
+          id = Bcrypt.phcId,
+          version = Some(phcVersion),
+          params = safe(PhcParams(List(cost.toPhc))),
+          salt = salt.toPhc,
+          hash = hash.toPhc
+        )
+      }
   }
 
   val parser: Parser[Bcrypt] = {
