@@ -50,26 +50,32 @@ object Bcrypt {
   ): Bcrypt =
     BcryptImpl(version, cost, salt, hash)
 
+  /**
+    * Returns a [[Bcrypt]] from a [[Phc]] in the `@phc/bcrypt` format.
+    *
+    * A missing version is read as bcrypt 2a, like `@phc/bcrypt` does.
+    */
   def fromPhc(phc: Phc): Either[PhcError, Bcrypt] =
     for {
       _ <- Either.cond(
         test = phc.id == Bcrypt.phcId,
-        left = PhcError(s"Invalid Bcrypt PhcId: $phc"),
+        left = PhcError(s"Invalid PhcId for Bcrypt: ${phc.id.show}"),
         right = ()
       )
-      version <- phc.version
-        .toRight(PhcError(s"Missing PhcVersion for BcryptVersion: $phc"))
-        .flatMap(BcryptVersion.fromPhc)
+      version <- phc.version match {
+        case Some(version) => BcryptVersion.fromPhc(version)
+        case None => Right(BcryptVersion.`2a`)
+      }
       cost <- phc
         .param("r")
-        .toRight(PhcError(s"Missing PhcParam [r] for BcryptCost: $phc"))
+        .toRight(PhcError("Missing PhcParam [r] for BcryptCost"))
         .flatMap(BcryptCost(_))
       salt <- phc.salt
-        .toRight(PhcError(s"Missing PhcSalt for BcryptSalt: $phc"))
+        .toRight(PhcError("Missing PhcSalt for BcryptSalt"))
         .flatMap(_.fromBase64NoPad)
         .flatMap(BcryptSalt.fromBytes)
       hash <- phc.hash
-        .toRight(PhcError(s"Missing PhcHash for BcryptHash: $phc"))
+        .toRight(PhcError("Missing PhcHash for BcryptHash"))
         .flatMap(hash => BcryptHash.fromBytes(hash.bytes))
     } yield Bcrypt(version, cost, salt, hash)
 

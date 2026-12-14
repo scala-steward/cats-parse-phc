@@ -75,6 +75,28 @@ object BcryptSuite extends FunSuite {
     )
   }
 
+  test("Bcrypt.fromPhc.defaultVersion") {
+    expect.same(
+      Right("$2a$10$69SrwAoAUNC5F.gtLEvrNON6VQ5EX89vNqLEqU655Oy9PeT/HRM/a"),
+      Bcrypt.fromPhc(phc"$$bcrypt$$r=10$$8/UtyCqCWPE7HAivNGxtPQ$$P8XS7GZ+/xPsNGsW877Q0/RgVBJTOBc").map(_.show)
+    )
+  }
+
+  test("Bcrypt.fromPhc.errors") {
+    forEach(
+      List(
+        phc"$$argon2id$$v=98$$r=10$$8/UtyCqCWPE7HAivNGxtPQ$$P8XS7GZ+/xPsNGsW877Q0/RgVBJTOBc" ->
+          "Invalid PhcId for Bcrypt: argon2id",
+        phc"$$bcrypt$$v=98$$8/UtyCqCWPE7HAivNGxtPQ$$P8XS7GZ+/xPsNGsW877Q0/RgVBJTOBc" ->
+          "Missing PhcParam [r] for BcryptCost",
+        phc"$$bcrypt$$v=98$$r=10" ->
+          "Missing PhcSalt for BcryptSalt",
+        phc"$$bcrypt$$v=98$$r=10$$8/UtyCqCWPE7HAivNGxtPQ" ->
+          "Missing PhcHash for BcryptHash"
+      )
+    ) { case (phc, message) => expect.same(Left(PhcError(message)), Bcrypt.fromPhc(phc)) }
+  }
+
   test("BcryptVersion.toPhc") {
     expect(BcryptVersion.`2`.toPhc.isLeft) &&
     expect(BcryptVersion.`2x`.toPhc.isLeft) &&
