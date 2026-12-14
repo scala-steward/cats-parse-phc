@@ -17,6 +17,8 @@
 
 package com.magine.cats.parse.phc
 
+import cats.Hash
+import cats.Show
 import com.magine.cats.parse.phc.syntax.*
 import weaver.Expectations
 import weaver.FunSuite
@@ -66,6 +68,12 @@ object BcryptSuite extends FunSuite {
     forEach(List(4 -> "04", 9 -> "09", 10 -> "10", 31 -> "31")) { case (cost, expected) =>
       expect.same(Right(expected), BcryptCost.fromInt(cost).map(_.show))
     }
+  }
+
+  test("BcryptSalt.instances") {
+    val salt = BcryptSalt("DCq7YPn5Rq63x1Lad4cll.")
+    expect.same(Right("DCq7YPn5Rq63x1Lad4cll."), salt.map(Show[BcryptSalt].show)) &&
+    expect.same(salt.map(_.hashCode), salt.map(Hash[BcryptSalt].hash))
   }
 
   def roundtrips(bcrypt: String*): Expectations =

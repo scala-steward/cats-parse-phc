@@ -37,16 +37,16 @@ sealed abstract case class BcryptSalt(bytes: ByteVector) {
 }
 
 object BcryptSalt {
-  def apply(hash: String): Either[PhcError, BcryptSalt] =
-    fromBcryptBase64(hash)
+  def apply(salt: String): Either[PhcError, BcryptSalt] =
+    fromBcryptBase64(salt)
 
-  def fromBcryptBase64(hash: String): Either[PhcError, BcryptSalt] =
-    if (hash.length == 22)
+  def fromBcryptBase64(salt: String): Either[PhcError, BcryptSalt] =
+    if (salt.length == 22)
       ByteVector
-        .fromBase64(hash, BcryptBase64Alphabet)
-        .toRight(PhcError(s"Invalid BcryptSalt: $hash"))
+        .fromBase64(salt, BcryptBase64Alphabet)
+        .toRight(PhcError(s"Invalid BcryptSalt: $salt"))
         .map(new BcryptSalt(_) {})
-    else Left(PhcError(s"Invalid BcryptSalt: $hash"))
+    else Left(PhcError(s"Invalid BcryptSalt: $salt"))
 
   def fromBytes(bytes: ByteVector): Either[PhcError, BcryptSalt] =
     if (bytes.size == 16L) Right(new BcryptSalt(bytes) {})
@@ -61,9 +61,9 @@ object BcryptSalt {
       .repExactlyAs[String](22)
       .mapFilter(apply(_).toOption)
 
-  implicit val bcryptSaltHash: Hash[PhcSalt] =
+  implicit val bcryptSaltHash: Hash[BcryptSalt] =
     Hash.fromUniversalHashCode
 
-  implicit val bcryptSaltShow: Show[PhcSalt] =
+  implicit val bcryptSaltShow: Show[BcryptSalt] =
     Show.show(_.show)
 }
