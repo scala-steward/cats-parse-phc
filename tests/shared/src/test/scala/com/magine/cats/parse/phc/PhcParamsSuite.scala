@@ -18,30 +18,12 @@
 package com.magine.cats.parse.phc
 
 import com.magine.cats.parse.phc.syntax.*
-import munit.ScalaCheckSuite
-import org.scalacheck.Arbitrary.arbitrary
-import org.scalacheck.Prop
-import scodec.bits.ByteVector
+import weaver.FunSuite
 
-final class PhcSaltSuite extends ScalaCheckSuite {
-  property("PhcSalt.encodeDecodeRoundtrip") {
-    val gen = arbitrary[String].filter(_.nonEmpty)
-    Prop.forAll(gen)(salt =>
-      assertEquals(
-        ByteVector
-          .encodeUtf8(salt)
-          .flatMap(PhcSalt.toBase64NoPad)
-          .flatMap(_.fromBase64NoPad)
-          .flatMap(_.decodeUtf8),
-        Right(salt)
-      )
-    )
-  }
-
-  test("PhcSalt.syntax") {
-    assertEquals(
-      PhcSalt("gZiV/M1gPc22ElAH/Jh1Hw"),
-      Right(salt"gZiV/M1gPc22ElAH/Jh1Hw")
-    )
+object PhcParamsSuite extends FunSuite {
+  test("PhcParams.syntax") {
+    expect.eql(List.empty[PhcParam], params"") &&
+    expect.eql(List(param"a=b"), params"a=b") &&
+    expect.eql(List(param"a=b", param"c=d"), params"a=b,c=d")
   }
 }

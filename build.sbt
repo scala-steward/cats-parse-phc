@@ -1,10 +1,10 @@
 val catsParseVersion = "1.1.0"
 val catsVersion = "2.13.0"
 val literallyVersion = "1.2.0"
-val munitScalaCheckVersion = "1.3.1"
 val scala213Version = "2.13.18"
 val scala3Version = "3.3.9"
 val scodecBitsVersion = "1.2.5"
+val weaverVersion = "0.13.2"
 
 inThisBuild(
   Seq(
@@ -19,7 +19,7 @@ inThisBuild(
     semanticdbEnabled := true,
     semanticdbVersion := scalafixSemanticdb.revision,
     startYear := Some(2026),
-    tlBaseVersion := "2.1",
+    tlBaseVersion := "3.0",
     tlCiHeaderCheck := true,
     tlCiScalafixCheck := true,
     tlCiScalafmtCheck := true,
@@ -30,7 +30,7 @@ inThisBuild(
 )
 
 lazy val root = tlCrossRootProject
-  .aggregate(core)
+  .aggregate(core, tests)
 
 lazy val core = crossProject(JVMPlatform, JSPlatform, NativePlatform)
   .in(file("modules/core"))
@@ -42,8 +42,20 @@ lazy val core = crossProject(JVMPlatform, JSPlatform, NativePlatform)
       "org.typelevel" %%% "cats-core" % catsVersion,
       "org.typelevel" %%% "cats-kernel" % catsVersion,
       "org.typelevel" %%% "cats-parse" % catsParseVersion,
-      "org.typelevel" %%% "literally" % literallyVersion,
-      "org.scalameta" %%% "munit-scalacheck" % munitScalaCheckVersion % Test
+      "org.typelevel" %%% "literally" % literallyVersion
+    )
+  )
+
+lazy val tests = crossProject(JVMPlatform, JSPlatform, NativePlatform)
+  .in(file("tests"))
+  .enablePlugins(NoPublishPlugin)
+  .dependsOn(core)
+  .settings(headerSettings)
+  .settings(
+    name := "cats-parse-phc-tests",
+    libraryDependencies ++= Seq(
+      "org.typelevel" %%% "weaver-cats" % weaverVersion % Test,
+      "org.typelevel" %%% "weaver-scalacheck" % weaverVersion % Test
     )
   )
 

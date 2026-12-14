@@ -18,9 +18,10 @@
 package com.magine.cats.parse.phc
 
 import com.magine.cats.parse.phc.syntax.*
-import munit.FunSuite
+import weaver.Expectations
+import weaver.FunSuite
 
-final class BcryptSuite extends FunSuite {
+object BcryptSuite extends FunSuite {
   test("Bcrypt.roundtrip") {
     roundtrips(
       "$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW",
@@ -31,22 +32,21 @@ final class BcryptSuite extends FunSuite {
   }
 
   test("Bcrypt.syntax") {
-    assertEquals(
-      Bcrypt.parse(
-        "$2a$12$FoNsj8vKI9vE1/ijbIoe6evjenGlzFMTv3maAc2wtCc8Jhf.GmRkW"
-      ),
+    expect.same(
       Right(
         bcrypt"$$2a$$12$$FoNsj8vKI9vE1/ijbIoe6evjenGlzFMTv3maAc2wtCc8Jhf.GmRkW"
+      ),
+      Bcrypt.parse(
+        "$2a$12$FoNsj8vKI9vE1/ijbIoe6evjenGlzFMTv3maAc2wtCc8Jhf.GmRkW"
       )
     )
   }
 
-  def roundtrips(bcrypt: String*): Unit =
-    bcrypt.foreach { bcrypt =>
+  def roundtrips(bcrypt: String*): Expectations =
+    forEach(bcrypt.toList) { bcrypt =>
       val parsed = Bcrypt.parse(bcrypt)
-      assertEquals(parsed.map(_.show), Right(bcrypt))
-
       val roundtrip = parsed.map(_.toPhc).flatMap(Bcrypt.fromPhc)
-      assertEquals(roundtrip.map(_.show), Right(bcrypt))
+      expect.same(Right(bcrypt), parsed.map(_.show)) &&
+      expect.same(Right(bcrypt), roundtrip.map(_.show))
     }
 }
