@@ -24,6 +24,7 @@ import weaver.FunSuite
 object BcryptSuite extends FunSuite {
   test("Bcrypt.roundtrip") {
     roundtrips(
+      "$2a$06$DCq7YPn5Rq63x1Lad4cll.TV4S6ytwfsfvkgY8jIucDrjc8deX1s.",
       "$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW",
       "$2a$12$FoNsj8vKI9vE1/ijbIoe6evjenGlzFMTv3maAc2wtCc8Jhf.GmRkW",
       "$2b$10$TVMlLRCz/GPNNkhT.Dg.dunramVbhYMErUMFQ43avBdceOL9CZDsK",
@@ -40,6 +41,31 @@ object BcryptSuite extends FunSuite {
         "$2a$12$FoNsj8vKI9vE1/ijbIoe6evjenGlzFMTv3maAc2wtCc8Jhf.GmRkW"
       )
     )
+  }
+
+  test("Bcrypt.parse.cost") {
+    forEach(
+      List(
+        "$2b$6$DCq7YPn5Rq63x1Lad4cll.TV4S6ytwfsfvkgY8jIucDrjc8deX1s.",
+        "$2b$006$DCq7YPn5Rq63x1Lad4cll.TV4S6ytwfsfvkgY8jIucDrjc8deX1s.",
+        "$2b$0010$DCq7YPn5Rq63x1Lad4cll.TV4S6ytwfsfvkgY8jIucDrjc8deX1s."
+      )
+    )(bcrypt => expect(Bcrypt.parse(bcrypt).isLeft))
+  }
+
+  test("Bcrypt.toPhc.cost") {
+    expect.same(
+      Right(Some("6")),
+      Bcrypt
+        .parse("$2a$06$DCq7YPn5Rq63x1Lad4cll.TV4S6ytwfsfvkgY8jIucDrjc8deX1s.")
+        .map(_.toPhc.param("r"))
+    )
+  }
+
+  test("BcryptCost.show") {
+    forEach(List(4 -> "04", 9 -> "09", 10 -> "10", 31 -> "31")) { case (cost, expected) =>
+      expect.same(Right(expected), BcryptCost.fromInt(cost).map(_.show))
+    }
   }
 
   def roundtrips(bcrypt: String*): Expectations =
