@@ -36,9 +36,9 @@ sealed abstract class Phc {
 
   def param(name: String): Option[String]
 
-  def params: List[PhcParam]
+  def params: PhcParams
 
-  def withParams(params: List[PhcParam]): Phc
+  def withParams(params: PhcParams): Phc
 
   def withoutParams: Phc
 
@@ -59,7 +59,7 @@ object Phc {
   def apply(
     id: PhcId,
     version: Option[PhcVersion],
-    params: List[PhcParam],
+    params: PhcParams,
     salt: PhcSalt,
     hash: PhcHash
   ): Phc =
@@ -68,7 +68,7 @@ object Phc {
   def withHash(
     id: PhcId,
     version: Option[PhcVersion],
-    params: List[PhcParam],
+    params: PhcParams,
     salt: PhcSalt,
     hash: PhcHash
   ): Phc =
@@ -77,7 +77,7 @@ object Phc {
   def withHashOption(
     id: PhcId,
     version: Option[PhcVersion],
-    params: List[PhcParam],
+    params: PhcParams,
     salt: PhcSalt,
     hash: Option[PhcHash]
   ): Phc =
@@ -86,14 +86,14 @@ object Phc {
   def withoutHash(
     id: PhcId,
     version: Option[PhcVersion],
-    params: List[PhcParam]
+    params: PhcParams
   ): Phc =
     PhcImpl(id, version, params, salt = None, hash = None)
 
   private final case class PhcImpl(
     override val id: PhcId,
     override val version: Option[PhcVersion],
-    override val params: List[PhcParam],
+    override val params: PhcParams,
     override val salt: Option[PhcSalt],
     override val hash: Option[PhcHash]
   ) extends Phc {
@@ -110,13 +110,13 @@ object Phc {
       withVersionOption(None)
 
     override def param(name: String): Option[String] =
-      params.find(_.name == name).map(_.value)
+      params.get(name)
 
-    override def withParams(params: List[PhcParam]): Phc =
+    override def withParams(params: PhcParams): Phc =
       copy(params = params)
 
     override def withoutParams: Phc =
-      withParams(List.empty)
+      withParams(PhcParams.empty)
 
     override def withHash(salt: PhcSalt, hash: PhcHash): Phc =
       withHashOption(salt, Some(hash))
@@ -131,7 +131,7 @@ object Phc {
       val sb = new java.lang.StringBuilder().append('$').append(id.show)
       version.foreach(version => sb.append("$v=").append(version.show))
 
-      val it = params.iterator
+      val it = params.toList.iterator
       if (it.hasNext) {
         sb.append('$').append(it.next().show)
         while (it.hasNext)

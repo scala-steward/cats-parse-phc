@@ -17,31 +17,63 @@
 
 package com.magine.cats.parse.phc
 
+import cats.Hash
+import cats.Show
 import cats.parse.Parser
 import cats.parse.Parser0
 
+sealed abstract case class PhcParams(toList: List[PhcParam]) {
+  def get(name: String): Option[String] =
+    toList.find(_.name == name).map(_.value)
+
+  def show: String =
+    toList.map(_.show).mkString(",")
+
+  override final def toString: String =
+    toList.mkString("PhcParams(", ", ", ")")
+}
+
 object PhcParams {
+  val empty: PhcParams =
+    new PhcParams(List.empty) {}
+
+  def apply(params: List[PhcParam]): Either[PhcError, PhcParams] =
+    if (params.isEmpty) Right(empty)
+    else {
+      val names = params.map(_.name)
+      names.diff(names.distinct) match {
+        case Nil => Right(new PhcParams(params) {})
+        case duplicates => Left(PhcError(s"Duplicate PhcParam names: ${duplicates.distinct.mkString(", ")}"))
+      }
+    }
 
   /**
-    * Parses a `List` of [[PhcParam]]s with a leading `$` sign.
+    * Parses [[PhcParams]] with a leading `$` sign.
     *
     * Params are separated by `,` (comma). If the input cannot
-    * be parsed as params, the parser instead returns an empty
-    * `List` rather than a parse failure.
+    * be parsed as params, the parser instead returns empty
+    * [[PhcParams]] rather than a parse failure. Params with
+    * duplicate names result in a parse failure.
     */
-  val parser: Parser0[List[PhcParam]] = {
+  val parser: Parser0[PhcParams] = {
     val params = PhcParam.parser.repSep(Parser.char(',')).map(_.toList)
-    (Parser.char('$') *> params).backtrack.orElse(Parser.pure(List.empty))
+    (Parser.char('$') *> params).backtrack.orElse(Parser.pure(List.empty)).mapFilter(apply(_).toOption)
   }
 
-  private val parserSyntax: Parser0[List[PhcParam]] =
-    PhcParam.parser.repSep0(Parser.char(','))
+  private val parserSyntax: Parser0[PhcParams] =
+    PhcParam.parser.repSep0(Parser.char(',')).mapFilter(apply(_).toOption)
 
   /**
-    * Parses a `List` of [[PhcParam]]s without leading `$` sign.
+    * Parses [[PhcParams]] without leading `$` sign.
     *
     * Primarily to support `params"a=b,c=d"` String-interpolation.
     */
-  def parseSyntax(params: String): Either[Parser.Error, List[PhcParam]] =
+  def parseSyntax(params: String): Either[Parser.Error, PhcParams] =
     parserSyntax.parseAll(params)
+
+  implicit val phcParamsHash: Hash[PhcParams] =
+    Hash.fromUniversalHashCode
+
+  implicit val phcParamsShow: Show[PhcParams] =
+    Show.show(_.show)
 }

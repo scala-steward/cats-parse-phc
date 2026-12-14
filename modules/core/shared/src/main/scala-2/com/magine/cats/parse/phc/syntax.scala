@@ -30,7 +30,7 @@ object syntax {
 
     def param(args: Any*): PhcParam = macro PhcParamLiteral.make
 
-    def params(args: Any*): List[PhcParam] = macro PhcParamsLiteral.make
+    def params(args: Any*): PhcParams = macro PhcParamsLiteral.make
 
     def phc(args: Any*): Phc = macro PhcLiteral.make
 
@@ -105,7 +105,7 @@ object syntax {
       apply(c)(args: _*)
   }
 
-  object PhcParamsLiteral extends Literally[List[PhcParam]] {
+  object PhcParamsLiteral extends Literally[PhcParams] {
     def validate(c: Context)(s: String) = {
       import c.universe._
       PhcParams.parseSyntax(s) match {
@@ -115,7 +115,7 @@ object syntax {
       }
     }
 
-    def make(c: Context)(args: c.Expr[Any]*): c.Expr[List[PhcParam]] =
+    def make(c: Context)(args: c.Expr[Any]*): c.Expr[PhcParams] =
       apply(c)(args: _*)
   }
 

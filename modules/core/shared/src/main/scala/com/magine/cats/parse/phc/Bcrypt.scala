@@ -101,7 +101,7 @@ object Bcrypt {
       Phc.withHash(
         id = Bcrypt.phcId,
         version = Some(version.toPhc),
-        params = List(cost.toPhc),
+        params = safe(PhcParams(List(cost.toPhc))),
         salt = salt.toPhc,
         hash = hash.toPhc
       )
