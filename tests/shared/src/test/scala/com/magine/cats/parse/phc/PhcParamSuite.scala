@@ -18,13 +18,13 @@
 package com.magine.cats.parse.phc
 
 import com.magine.cats.parse.phc.syntax.*
-import munit.FunSuite
+import weaver.FunSuite
 
-final class PhcIdSuite extends FunSuite {
-  test("PhcId.syntax") {
-    assertEquals(
-      PhcId("argon2id"),
-      Right(id"argon2id")
+object PhcParamSuite extends FunSuite {
+  test("PhcParam.syntax") {
+    expect.same(
+      Right(param"a=b"),
+      PhcParam("a", "b")
     )
   }
 }

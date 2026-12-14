@@ -18,40 +18,40 @@
 package com.magine.cats.parse.phc
 
 import com.magine.cats.parse.phc.syntax.*
-import munit.ScalaCheckSuite
 import org.scalacheck.Gen
-import org.scalacheck.Prop
+import weaver.SimpleIOSuite
+import weaver.scalacheck.Checkers
 
-final class PhcVersionSuite extends ScalaCheckSuite {
-  test("PhcVersion.syntax") {
-    assertEquals(
-      PhcVersion("1"),
-      Right(version"1")
+object PhcVersionSuite extends SimpleIOSuite with Checkers {
+  pureTest("PhcVersion.syntax") {
+    expect.same(
+      Right(version"1"),
+      PhcVersion("1")
     )
   }
 
   test("PhcVersion.fromInt.neg") {
-    Prop.forAll(Gen.negNum[Int])(version => assert(PhcVersion.fromInt(version).isLeft))
+    forall(Gen.negNum[Int])(version => expect(PhcVersion.fromInt(version).isLeft))
   }
 
   test("PhcVersion.fromInt.nonNeg") {
-    Prop.forAll(Gen.chooseNum(0, Int.MaxValue)) { version =>
-      assertEquals(
-        PhcVersion.fromInt(version).map(_.value),
-        Right(version.toString)
+    forall(Gen.chooseNum(0, Int.MaxValue)) { version =>
+      expect.same(
+        Right(version.toString),
+        PhcVersion.fromInt(version).map(_.value)
       )
     }
   }
 
   test("PhcVersion.fromLong.neg") {
-    Prop.forAll(Gen.negNum[Long])(version => assert(PhcVersion.fromLong(version).isLeft))
+    forall(Gen.negNum[Long])(version => expect(PhcVersion.fromLong(version).isLeft))
   }
 
   test("PhcVersion.fromLong.nonNeg") {
-    Prop.forAll(Gen.chooseNum(0L, Long.MaxValue)) { version =>
-      assertEquals(
-        PhcVersion.fromLong(version).map(_.value),
-        Right(version.toString)
+    forall(Gen.chooseNum(0L, Long.MaxValue)) { version =>
+      expect.same(
+        Right(version.toString),
+        PhcVersion.fromLong(version).map(_.value)
       )
     }
   }

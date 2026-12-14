@@ -18,9 +18,10 @@
 package com.magine.cats.parse.phc
 
 import com.magine.cats.parse.phc.syntax.*
-import munit.FunSuite
+import weaver.Expectations
+import weaver.FunSuite
 
-final class PhcSuite extends FunSuite {
+object PhcSuite extends FunSuite {
   test("Phc.parseShowRoundtrip") {
     roundtrips(
       "$argon2id$v=19$m=65536,t=2,p=1$gZiV/M1gPc22ElAH/Jh1Hw$CWOrkoo7oJBQ/iyh7uJ0LO2aLEfrHwTWllSAxT0zRno",
@@ -39,21 +40,16 @@ final class PhcSuite extends FunSuite {
   }
 
   test("Phc.syntax") {
-    assertEquals(
-      Phc.parse(
-        "$argon2id$v=19$m=65536,t=2,p=1$gZiV/M1gPc22ElAH/Jh1Hw$CWOrkoo7oJBQ/iyh7uJ0LO2aLEfrHwTWllSAxT0zRno"
-      ),
+    expect.same(
       Right(
         phc"$$argon2id$$v=19$$m=65536,t=2,p=1$$gZiV/M1gPc22ElAH/Jh1Hw$$CWOrkoo7oJBQ/iyh7uJ0LO2aLEfrHwTWllSAxT0zRno"
+      ),
+      Phc.parse(
+        "$argon2id$v=19$m=65536,t=2,p=1$gZiV/M1gPc22ElAH/Jh1Hw$CWOrkoo7oJBQ/iyh7uJ0LO2aLEfrHwTWllSAxT0zRno"
       )
     )
   }
 
-  def roundtrips(phc: String*): Unit =
-    phc.foreach(phc =>
-      assertEquals(
-        Phc.parse(phc).map(_.show),
-        Right(phc)
-      )
-    )
+  def roundtrips(phc: String*): Expectations =
+    forEach(phc.toList)(phc => expect.same(Right(phc), Phc.parse(phc).map(_.show)))
 }

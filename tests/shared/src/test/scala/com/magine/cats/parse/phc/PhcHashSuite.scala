@@ -18,12 +18,25 @@
 package com.magine.cats.parse.phc
 
 import com.magine.cats.parse.phc.syntax.*
-import munit.FunSuite
+import org.scalacheck.Arbitrary.arbitrary
+import scodec.bits.ByteVector
+import weaver.SimpleIOSuite
+import weaver.scalacheck.Checkers
 
-final class PhcParamsSuite extends FunSuite {
-  test("PhcParams.syntax") {
-    assertEquals(params"", List())
-    assertEquals(params"a=b", List(param"a=b"))
-    assertEquals(params"a=b,c=d", List(param"a=b", param"c=d"))
+object PhcHashSuite extends SimpleIOSuite with Checkers {
+  test("PhcHash.encodeDecodeRoundtrip") {
+    val gen = arbitrary[String].filter(_.nonEmpty)
+    forall(gen) { s =>
+      val encoded = ByteVector.encodeUtf8(s).map(_.toBase64NoPad)
+      val obtained = encoded.flatMap(PhcHash(_)).flatMap(_.bytes.decodeUtf8)
+      expect.same(Right(s), obtained)
+    }
+  }
+
+  pureTest("PhcHash.syntax") {
+    expect.same(
+      Right(hash"CWOrkoo7oJBQ/iyh7uJ0LO2aLEfrHwTWllSAxT0zRno"),
+      PhcHash("CWOrkoo7oJBQ/iyh7uJ0LO2aLEfrHwTWllSAxT0zRno")
+    )
   }
 }

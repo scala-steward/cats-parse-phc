@@ -18,25 +18,30 @@
 package com.magine.cats.parse.phc
 
 import com.magine.cats.parse.phc.syntax.*
-import munit.ScalaCheckSuite
 import org.scalacheck.Arbitrary.arbitrary
-import org.scalacheck.Prop
 import scodec.bits.ByteVector
+import weaver.SimpleIOSuite
+import weaver.scalacheck.Checkers
 
-final class PhcHashSuite extends ScalaCheckSuite {
-  property("PhcHash.encodeDecodeRoundtrip") {
+object PhcSaltSuite extends SimpleIOSuite with Checkers {
+  test("PhcSalt.encodeDecodeRoundtrip") {
     val gen = arbitrary[String].filter(_.nonEmpty)
-    Prop.forAll(gen) { s =>
-      val encoded = ByteVector.encodeUtf8(s).map(_.toBase64NoPad)
-      val obtained = encoded.flatMap(PhcHash(_)).flatMap(_.bytes.decodeUtf8)
-      assertEquals(obtained, Right(s))
+    forall(gen) { salt =>
+      expect.same(
+        Right(salt),
+        ByteVector
+          .encodeUtf8(salt)
+          .flatMap(PhcSalt.toBase64NoPad)
+          .flatMap(_.fromBase64NoPad)
+          .flatMap(_.decodeUtf8)
+      )
     }
   }
 
-  test("PhcHash.syntax") {
-    assertEquals(
-      PhcHash("CWOrkoo7oJBQ/iyh7uJ0LO2aLEfrHwTWllSAxT0zRno"),
-      Right(hash"CWOrkoo7oJBQ/iyh7uJ0LO2aLEfrHwTWllSAxT0zRno")
+  pureTest("PhcSalt.syntax") {
+    expect.same(
+      Right(salt"gZiV/M1gPc22ElAH/Jh1Hw"),
+      PhcSalt("gZiV/M1gPc22ElAH/Jh1Hw")
     )
   }
 }
