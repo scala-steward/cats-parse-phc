@@ -20,14 +20,13 @@ package com.magine.cats.parse.phc
 import cats.Hash
 import cats.Show
 import cats.parse.Parser
-import cats.syntax.all.*
 
 sealed abstract case class BcryptCost(value: Int) {
   final def show: String =
-    value.show
+    if (value < 10) s"0$value" else value.toString
 
   final def toPhc: PhcParam =
-    safe(PhcParam("r", value.show))
+    safe(PhcParam("r", value.toString))
 }
 
 object BcryptCost {
@@ -42,11 +41,13 @@ object BcryptCost {
 
   /**
     * Parses a [[BcryptCost]] with a leading `$` sign.
+    *
+    * The cost must be exactly two digits (e.g. `04` or `12`).
     */
   val parser: Parser[BcryptCost] =
     Parser.char('$') *> Parser
       .charIn('0' to '9')
-      .repAs[String](min = 1)
+      .repExactlyAs[String](2)
       .mapFilter(apply(_).toOption)
 
   implicit val bcryptCostHash: Hash[BcryptCost] =
