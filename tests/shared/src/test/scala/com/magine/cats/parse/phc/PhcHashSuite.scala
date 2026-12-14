@@ -39,4 +39,17 @@ object PhcHashSuite extends SimpleIOSuite with Checkers {
       PhcHash("CWOrkoo7oJBQ/iyh7uJ0LO2aLEfrHwTWllSAxT0zRno")
     )
   }
+
+  pureTest("PhcHash.apply") {
+    expect(PhcHash("").isLeft) &&
+    expect(PhcHash("A").isLeft) &&
+    expect(PhcHash("AA AA").isLeft) &&
+    expect(PhcHash("AA\u0000\u0000").isLeft) &&
+    expect.same(Right("AA"), PhcHash("AA").map(_.show))
+  }
+
+  pureTest("PhcHash.fromBytes") {
+    expect(PhcHash.fromBytes(ByteVector.empty).isLeft) &&
+    expect.same(Right("AQID"), PhcHash.fromBytes(ByteVector(1, 2, 3)).map(_.show))
+  }
 }

@@ -39,13 +39,24 @@ object PhcHash {
     fromBase64NoPad(hash)
 
   def fromBase64NoPad(hash: String): Either[PhcError, PhcHash] =
-    ByteVector
-      .fromBase64(hash, Base64NoPad)
-      .toRight(PhcError(s"Invalid PhcHash: $hash"))
-      .map(fromBytes)
+    if (isValidHash(hash))
+      ByteVector
+        .fromBase64(hash, Base64NoPad)
+        .toRight(PhcError(s"Invalid PhcHash: $hash"))
+        .flatMap(fromBytes)
+    else Left(PhcError(s"Invalid PhcHash: $hash"))
 
-  def fromBytes(bytes: ByteVector): PhcHash =
-    new PhcHash(bytes) {}
+  def fromBytes(bytes: ByteVector): Either[PhcError, PhcHash] =
+    if (bytes.nonEmpty) Right(new PhcHash(bytes) {})
+    else Left(PhcError(s"Invalid PhcHash: $bytes"))
+
+  private def isValidHash(hash: String): Boolean =
+    hash.nonEmpty && hash.forall(c =>
+      ('A' <= c && c <= 'Z') ||
+        ('a' <= c && c <= 'z') ||
+        ('0' <= c && c <= '9') ||
+        c == '+' || c == '/'
+    )
 
   /**
     * Parses a [[PhcHash]] with a leading `$` sign.
