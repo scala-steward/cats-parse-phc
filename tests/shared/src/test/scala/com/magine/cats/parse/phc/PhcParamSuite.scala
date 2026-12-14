@@ -27,4 +27,11 @@ object PhcParamSuite extends FunSuite {
       PhcParam("a", "b")
     )
   }
+
+  test("PhcParam.emptyValue") {
+    expect.same(
+      Right(param"a="),
+      PhcParam("a", "")
+    )
+  }
 }
