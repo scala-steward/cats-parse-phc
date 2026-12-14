@@ -35,7 +35,7 @@ phc"$$argon2id$$v=19$$m=65536,t=2,p=1$$gZiV/M1gPc22ElAH/Jh1Hw$$CWOrkoo7oJBQ/iyh7
 
 ## Generating
 
-`Phc` values can be created from its constituent parts, with String-interpolators available for the parts.
+`Phc` values can be created from their constituent parts, with String-interpolators available for the parts.
 
 ```scala
 import com.magine.cats.parse.phc.Phc

@@ -21,7 +21,7 @@ package object phc {
 
   /**
     * Returns the right-hand side of the provided result,
-    * under the assumption that is should always be safe.
+    * under the assumption that it should always be safe.
     */
   private[phc] def safe[A](result: Either[PhcError, A]): A =
     result match {
