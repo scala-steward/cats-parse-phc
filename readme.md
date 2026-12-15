@@ -7,7 +7,7 @@ Support for parsing and generating password hashes in the [PHC string format](ht
 You can add the following line to `build.sbt` to use the library.
 
 ```scala
-libraryDependencies += "com.magine" %% "cats-parse-phc" % catsParsePhcVersion
+libraryDependencies += "se.vlovgr" %% "cats-parse-phc" % catsParsePhcVersion
 ```
 
 Make sure to replace `catsParsePhcVersion` with a [release version](https://github.com/vlovgr/cats-parse-phc/releases).<br>
@@ -18,7 +18,7 @@ Replace `%%` with `%%%` if you are using [Scala.js](https://www.scala-js.org) or
 Use `Phc.parse` on a PHC string to parse its contents.
 
 ```scala
-import com.magine.cats.parse.phc.Phc
+import cats.parse.phc.Phc
 
 Phc.parse("$argon2id$v=19$m=65536,t=2,p=1$gZiV/M1gPc22ElAH/Jh1Hw$CWOrkoo7oJBQ/iyh7uJ0LO2aLEfrHwTWllSAxT0zRno")
 // Either[Parser.Error,Phc] = Right(Phc(id = PhcId(argon2id), version = Some(PhcVersion(19)), params = PhcParams(PhcParam(m=65536), PhcParam(t=2), PhcParam(p=1)), salt = Some(PhcSalt(gZiV/M1gPc22ElAH/Jh1Hw)), hash = Some(PhcHash(CWOrkoo7oJBQ/iyh7uJ0LO2aLEfrHwTWllSAxT0zRno))))
@@ -27,7 +27,7 @@ Phc.parse("$argon2id$v=19$m=65536,t=2,p=1$gZiV/M1gPc22ElAH/Jh1Hw$CWOrkoo7oJBQ/iy
 There is a `phc` String-interpolator for compile-time parsing.
 
 ```scala
-import com.magine.cats.parse.phc.syntax._
+import cats.parse.phc.syntax._
 
 phc"$$argon2id$$v=19$$m=65536,t=2,p=1$$gZiV/M1gPc22ElAH/Jh1Hw$$CWOrkoo7oJBQ/iyh7uJ0LO2aLEfrHwTWllSAxT0zRno"
 // Phc = Phc(id = PhcId(argon2id), version = Some(PhcVersion(19)), params = PhcParams(PhcParam(m=65536), PhcParam(t=2), PhcParam(p=1)), salt = Some(PhcSalt(gZiV/M1gPc22ElAH/Jh1Hw)), hash = Some(PhcHash(CWOrkoo7oJBQ/iyh7uJ0LO2aLEfrHwTWllSAxT0zRno)))
@@ -38,8 +38,8 @@ phc"$$argon2id$$v=19$$m=65536,t=2,p=1$$gZiV/M1gPc22ElAH/Jh1Hw$$CWOrkoo7oJBQ/iyh7
 `Phc` values can be created from their constituent parts, with String-interpolators available for the parts.
 
 ```scala
-import com.magine.cats.parse.phc.Phc
-import com.magine.cats.parse.phc.syntax._
+import cats.parse.phc.Phc
+import cats.parse.phc.syntax._
 
 val phc = Phc(
   id"argon2id",
@@ -59,7 +59,7 @@ phc.show
 [Bcrypt](https://en.wikipedia.org/wiki/Bcrypt) hashes can be parsed and converted to/from PHC string format.
 
 ```scala
-import com.magine.cats.parse.phc.Bcrypt
+import cats.parse.phc.Bcrypt
 
 val bcrypt = Bcrypt.parse("$2b$10$69SrwAoAUNC5F.gtLEvrNON6VQ5EX89vNqLEqU655Oy9PeT/HRM/a")
 // Either[Parser.Error,Bcrypt] = Right(Bcrypt(version = BcryptVersion(2b), cost = BcryptCost(10), salt = BcryptSalt(69SrwAoAUNC5F.gtLEvrNO), hash = BcryptHash(N6VQ5EX89vNqLEqU655Oy9PeT/HRM/a)))
@@ -79,7 +79,7 @@ PHC versions follow [`@phc/bcrypt`](https://github.com/simonepri/phc-bcrypt), wh
 There is a `bcrypt` String-interpolator for compile-time parsing.
 
 ```scala
-import com.magine.cats.parse.phc.syntax._
+import cats.parse.phc.syntax._
 
 bcrypt"$$2a$$12$$FoNsj8vKI9vE1/ijbIoe6evjenGlzFMTv3maAc2wtCc8Jhf.GmRkW"
 // Bcrypt = Bcrypt(version = BcryptVersion(2a), cost = BcryptCost(12), salt = BcryptSalt(FoNsj8vKI9vE1/ijbIoe6e), hash = BcryptHash(vjenGlzFMTv3maAc2wtCc8Jhf.GmRkW))
