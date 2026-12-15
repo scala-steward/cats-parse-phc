@@ -45,7 +45,7 @@ object BcryptSalt {
       ByteVector
         .fromBase64(salt, BcryptBase64Alphabet)
         .toRight(PhcError(s"Invalid BcryptSalt: $salt"))
-        .map(new BcryptSalt(_) {})
+        .flatMap(fromBytes)
     else Left(PhcError(s"Invalid BcryptSalt: $salt"))
 
   def fromBytes(bytes: ByteVector): Either[PhcError, BcryptSalt] =

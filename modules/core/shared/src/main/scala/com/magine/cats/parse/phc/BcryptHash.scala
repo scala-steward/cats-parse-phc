@@ -45,7 +45,7 @@ object BcryptHash {
       ByteVector
         .fromBase64(hash, BcryptBase64Alphabet)
         .toRight(PhcError(s"Invalid BcryptHash: $hash"))
-        .map(new BcryptHash(_) {})
+        .flatMap(fromBytes)
     else Left(PhcError(s"Invalid BcryptHash: $hash"))
 
   def fromBytes(bytes: ByteVector): Either[PhcError, BcryptHash] =

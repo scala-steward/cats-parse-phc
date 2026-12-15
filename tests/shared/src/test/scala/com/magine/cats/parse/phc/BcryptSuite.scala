@@ -70,6 +70,22 @@ object BcryptSuite extends FunSuite {
     }
   }
 
+  test("BcryptHash.fromBcryptBase64") {
+    expect.same(
+      Right(23L),
+      BcryptHash.fromBcryptBase64("TV4S6ytwfsfvkgY8jIucDrjc8deX1s.").map(_.bytes.size)
+    ) &&
+    expect(BcryptHash.fromBcryptBase64("TV4S6ytwfsfvkgY8jIucDrjc8deX1s ").isLeft)
+  }
+
+  test("BcryptSalt.fromBcryptBase64") {
+    expect.same(
+      Right(16L),
+      BcryptSalt.fromBcryptBase64("DCq7YPn5Rq63x1Lad4cll.").map(_.bytes.size)
+    ) &&
+    expect(BcryptSalt.fromBcryptBase64("DCq7YPn5Rq63x1Lad4cl  ").isLeft)
+  }
+
   test("BcryptSalt.instances") {
     val salt = BcryptSalt("DCq7YPn5Rq63x1Lad4cll.")
     expect.same(Right("DCq7YPn5Rq63x1Lad4cll."), salt.map(Show[BcryptSalt].show)) &&
