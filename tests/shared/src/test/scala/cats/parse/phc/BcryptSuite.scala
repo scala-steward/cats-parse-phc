@@ -55,6 +55,19 @@ object BcryptSuite extends FunSuite {
     )(bcrypt => expect(Bcrypt.parse(bcrypt).isLeft))
   }
 
+  test("Bcrypt.parse.invalid") {
+    forEach(
+      List(
+        "$2c$06$DCq7YPn5Rq63x1Lad4cll.TV4S6ytwfsfvkgY8jIucDrjc8deX1s.",
+        "$2B$06$DCq7YPn5Rq63x1Lad4cll.TV4S6ytwfsfvkgY8jIucDrjc8deX1s.",
+        "$2a$06$DCq7YPn5Rq63x1Lad4cllTV4S6ytwfsfvkgY8jIucDrjc8deX1s.",
+        "$2a$06$DCq7YPn5Rq63x1Lad4cl+.TV4S6ytwfsfvkgY8jIucDrjc8deX1s.",
+        "$2a$06$DCq7YPn5Rq63x1Lad4cll.$TV4S6ytwfsfvkgY8jIucDrjc8deX1s.",
+        "$2a$06$DCq7YPn5Rq63x1Lad4cll.TV4S6ytwfsfvkgY8jIucDrjc8deX1s.x"
+      )
+    )(bcrypt => expect(Bcrypt.parse(bcrypt).isLeft))
+  }
+
   test("Bcrypt.toPhc.cost") {
     expect.same(
       Right(Some(param"r=6")),
