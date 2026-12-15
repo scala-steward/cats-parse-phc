@@ -57,7 +57,7 @@ object PhcSuite extends FunSuite {
     val original = phc"$$x$$a=1$$c2FsdA"
     expect.same("$x$a=2,b=3$c2FsdA", original.withParams(params"a=2,b=3").show) &&
     expect.same("$x$c2FsdA", original.withoutParams.show) &&
-    expect.same(Some("3"), original.withParams(params"a=2,b=3").param("b"))
+    expect.same(Some(param"b=3"), original.withParams(params"a=2,b=3").param("b"))
   }
 
   test("Phc.syntax") {

@@ -47,7 +47,7 @@ object PhcParamsSuite extends FunSuite {
   }
 
   test("PhcParams.get") {
-    expect.same(Some("2"), params"a=1,b=2".get("b")) &&
+    expect.same(Some(param"b=2"), params"a=1,b=2".get("b")) &&
     expect.same(None, params"a=1,b=2".get("c"))
   }
 

@@ -27,7 +27,7 @@ import cats.parse.phc.PhcException.ParseError
 sealed abstract class PhcParams {
   def toList: List[PhcParam]
 
-  def get(name: String): Option[String]
+  def get(name: String): Option[PhcParam]
 
   def show: String
 }
@@ -50,8 +50,8 @@ object PhcParams {
     Some(params.toList)
 
   private final case class PhcParamsImpl(override val toList: List[PhcParam]) extends PhcParams {
-    override def get(name: String): Option[String] =
-      toList.find(_.name == name).map(_.value)
+    override def get(name: String): Option[PhcParam] =
+      toList.find(_.name == name)
 
     override def show: String =
       toList.map(_.show).mkString(",")

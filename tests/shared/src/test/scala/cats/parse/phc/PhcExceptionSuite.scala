@@ -58,8 +58,13 @@ object PhcExceptionSuite extends FunSuite {
     forEach(
       List(
         BcryptCost("3") -> "the bcrypt cost [3] is invalid",
+        BcryptCost("4") -> "the bcrypt cost [4] is invalid",
         BcryptCost("x") -> "the bcrypt cost [x] is invalid",
-        BcryptCost.fromInt(32) -> "the bcrypt cost [32] is invalid"
+        BcryptCost.fromInt(32) -> "the bcrypt cost [32] is invalid",
+        BcryptCost.fromPhc(param"r=04") -> "the bcrypt cost [r=04] is invalid",
+        BcryptCost.fromPhc(param"m=12") -> "the bcrypt cost [m=12] is invalid",
+        Bcrypt.fromPhc(phc"$$bcrypt$$v=98$$r=+12$$8/UtyCqCWPE7HAivNGxtPQ$$P8XS7GZ+/xPsNGsW877Q0/RgVBJTOBc") ->
+          "the bcrypt cost [r=+12] is invalid"
       )
     ) {
       case (Left(e: InvalidBcryptCost), message) => expect.eql(message, e.message)
