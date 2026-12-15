@@ -64,17 +64,17 @@ import com.magine.cats.parse.phc.Bcrypt
 val bcrypt = Bcrypt.parse("$2b$10$69SrwAoAUNC5F.gtLEvrNON6VQ5EX89vNqLEqU655Oy9PeT/HRM/a")
 // Either[Parser.Error,Bcrypt] = Right(Bcrypt(version = BcryptVersion(2b), cost = BcryptCost(10), salt = BcryptSalt(69SrwAoAUNC5F.gtLEvrNO), hash = BcryptHash(N6VQ5EX89vNqLEqU655Oy9PeT/HRM/a)))
 
-val phc = bcrypt.map(_.toPhc)
-// Either[Parser.Error,Phc] = Right(Phc(id = PhcId(bcrypt), version = Some(PhcVersion(98)), params = PhcParams(PhcParam(r=10)), salt = Some(PhcSalt(8/UtyCqCWPE7HAivNGxtPQ)), hash = Some(PhcHash(P8XS7GZ+/xPsNGsW877Q0/RgVBJTOBc))))
+val phc = bcrypt.flatMap(_.toPhc)
+// Either[Parser.Error | PhcError, Phc] = Right(Phc(id = PhcId(bcrypt), version = Some(PhcVersion(98)), params = PhcParams(PhcParam(r=10)), salt = Some(PhcSalt(8/UtyCqCWPE7HAivNGxtPQ)), hash = Some(PhcHash(P8XS7GZ+/xPsNGsW877Q0/RgVBJTOBc))))
 
 phc.map(_.show)
-// Either[Parser.Error, String] = Right($bcrypt$v=98$r=10$8/UtyCqCWPE7HAivNGxtPQ$P8XS7GZ+/xPsNGsW877Q0/RgVBJTOBc)
+// Either[Parser.Error | PhcError, String] = Right($bcrypt$v=98$r=10$8/UtyCqCWPE7HAivNGxtPQ$P8XS7GZ+/xPsNGsW877Q0/RgVBJTOBc)
 
 phc.flatMap(Bcrypt.fromPhc) == bcrypt
 // Boolean = true
 ```
 
-Note the conversion between Bcrypt and PHC string format is only lossless for versions 2a and 2b. This is because PHC string format only uses versions 97 (for Bcrypt versions 2 and 2a) and 98 (for Bcrypt versions 2b, 2x, and 2y).
+PHC versions follow [`@phc/bcrypt`](https://github.com/simonepri/phc-bcrypt), where 97 and 98 are the character codes of `a` and `b`. Versions 2a and 2b convert losslessly, while 2y (the same algorithm as 2b) converts to 98 and back as 2b. Versions 2 and 2x cannot be converted to PHC string format.
 
 There is a `bcrypt` String-interpolator for compile-time parsing.
 
