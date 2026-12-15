@@ -21,20 +21,23 @@ import cats.Hash
 import cats.Show
 import cats.parse.Parser
 
-sealed abstract case class PhcParam(name: String, value: String) {
-  def show: String =
-    s"$name=$value"
+sealed abstract class PhcParam {
+  def name: String
 
-  override final def toString: String =
-    s"PhcParam($name=$value)"
+  def value: String
+
+  def show: String
 }
 
 object PhcParam {
   def apply(name: String, value: String): Either[PhcError, PhcParam] =
     if (isValidName(name))
-      if (isValidValue(value)) Right(new PhcParam(name, value) {})
+      if (isValidValue(value)) Right(PhcParamImpl(name, value))
       else Left(PhcError(s"Invalid PhcParam value: $value"))
     else Left(PhcError(s"Invalid PhcParam name: $name"))
+
+  def unapply(param: PhcParam): Some[(String, String)] =
+    Some((param.name, param.value))
 
   private def isValidName(name: String): Boolean =
     1 <= name.length && name.length <= 32 && name.forall(c =>
@@ -50,6 +53,17 @@ object PhcParam {
         ('0' <= c && c <= '9') ||
         c == '/' || c == '+' || c == '.' || c == '-'
     )
+
+  private final case class PhcParamImpl(
+    override val name: String,
+    override val value: String
+  ) extends PhcParam {
+    override def show: String =
+      s"$name=$value"
+
+    override def toString: String =
+      s"PhcParam($name=$value)"
+  }
 
   /**
     * Parses a [[PhcParam]] with name and value separated by `=` (equals).

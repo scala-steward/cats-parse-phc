@@ -22,23 +22,22 @@ import cats.Show
 import cats.parse.Parser
 import scodec.bits.ByteVector
 
-sealed abstract case class BcryptHash(bytes: ByteVector) {
-  final def toBcryptBase64: String =
-    bytes.toBase64(BcryptBase64Alphabet)
+sealed abstract class BcryptHash {
+  def bytes: ByteVector
 
-  final def show: String =
-    toBcryptBase64
+  def toBcryptBase64: String
 
-  override final def toString: String =
-    s"BcryptHash($toBcryptBase64)"
+  def show: String
 
-  final def toPhc: PhcHash =
-    safe(PhcHash.fromBytes(bytes))
+  def toPhc: PhcHash
 }
 
 object BcryptHash {
   def apply(hash: String): Either[PhcError, BcryptHash] =
     fromBcryptBase64(hash)
+
+  def unapply(hash: BcryptHash): Some[ByteVector] =
+    Some(hash.bytes)
 
   def fromBcryptBase64(hash: String): Either[PhcError, BcryptHash] =
     if (hash.length == 31)
@@ -49,8 +48,22 @@ object BcryptHash {
     else Left(PhcError(s"Invalid BcryptHash: $hash"))
 
   def fromBytes(bytes: ByteVector): Either[PhcError, BcryptHash] =
-    if (bytes.size == 23L) Right(new BcryptHash(bytes) {})
+    if (bytes.size == 23L) Right(BcryptHashImpl(bytes))
     else Left(PhcError(s"Invalid BcryptHash: $bytes"))
+
+  private final case class BcryptHashImpl(override val bytes: ByteVector) extends BcryptHash {
+    override def toBcryptBase64: String =
+      bytes.toBase64(BcryptBase64Alphabet)
+
+    override def show: String =
+      toBcryptBase64
+
+    override def toString: String =
+      s"BcryptHash($toBcryptBase64)"
+
+    override def toPhc: PhcHash =
+      safe(PhcHash.fromBytes(bytes))
+  }
 
   val parser: Parser[BcryptHash] =
     Parser

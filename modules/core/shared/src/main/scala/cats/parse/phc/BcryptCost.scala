@@ -21,12 +21,12 @@ import cats.Hash
 import cats.Show
 import cats.parse.Parser
 
-sealed abstract case class BcryptCost(value: Int) {
-  final def show: String =
-    if (value < 10) s"0$value" else value.toString
+sealed abstract class BcryptCost {
+  def value: Int
 
-  final def toPhc: PhcParam =
-    safe(PhcParam("r", value.toString))
+  def show: String
+
+  def toPhc: PhcParam
 }
 
 object BcryptCost {
@@ -35,9 +35,23 @@ object BcryptCost {
       .toRight(PhcError(s"Invalid BcryptCost: $cost"))
       .flatMap(fromInt)
 
+  def unapply(cost: BcryptCost): Some[Int] =
+    Some(cost.value)
+
   def fromInt(cost: Int): Either[PhcError, BcryptCost] =
-    if (4 <= cost && cost <= 31) Right(new BcryptCost(cost) {})
+    if (4 <= cost && cost <= 31) Right(BcryptCostImpl(cost))
     else Left(PhcError(s"Invalid BcryptCost: $cost"))
+
+  private final case class BcryptCostImpl(override val value: Int) extends BcryptCost {
+    override def show: String =
+      if (value < 10) s"0$value" else value.toString
+
+    override def toPhc: PhcParam =
+      safe(PhcParam("r", value.toString))
+
+    override def toString: String =
+      s"BcryptCost($value)"
+  }
 
   /**
     * Parses a [[BcryptCost]] with a leading `$` sign.

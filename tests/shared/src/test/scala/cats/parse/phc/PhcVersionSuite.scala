@@ -65,4 +65,20 @@ object PhcVersionSuite extends SimpleIOSuite with Checkers {
       )
     }
   }
+
+  pureTest("PhcVersion.toString") {
+    expect.same("PhcVersion(19)", version"19".toString)
+  }
+
+  pureTest("PhcVersion.equality") {
+    expect.eql(version"19", version"19") &&
+    expect(version"19" != version"1") &&
+    expect.same(version"19".hashCode, version"19".hashCode)
+  }
+
+  pureTest("PhcVersion.unapply") {
+    version"19" match {
+      case PhcVersion(value) => expect.same("19", value)
+    }
+  }
 }

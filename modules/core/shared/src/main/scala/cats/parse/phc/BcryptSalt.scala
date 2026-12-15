@@ -22,23 +22,22 @@ import cats.Show
 import cats.parse.Parser
 import scodec.bits.ByteVector
 
-sealed abstract case class BcryptSalt(bytes: ByteVector) {
-  final def toBcryptBase64: String =
-    bytes.toBase64(BcryptBase64Alphabet)
+sealed abstract class BcryptSalt {
+  def bytes: ByteVector
 
-  final def show: String =
-    toBcryptBase64
+  def toBcryptBase64: String
 
-  override final def toString: String =
-    s"BcryptSalt($toBcryptBase64)"
+  def show: String
 
-  final def toPhc: PhcSalt =
-    safe(PhcSalt.toBase64NoPad(bytes))
+  def toPhc: PhcSalt
 }
 
 object BcryptSalt {
   def apply(salt: String): Either[PhcError, BcryptSalt] =
     fromBcryptBase64(salt)
+
+  def unapply(salt: BcryptSalt): Some[ByteVector] =
+    Some(salt.bytes)
 
   def fromBcryptBase64(salt: String): Either[PhcError, BcryptSalt] =
     if (salt.length == 22)
@@ -49,8 +48,22 @@ object BcryptSalt {
     else Left(PhcError(s"Invalid BcryptSalt: $salt"))
 
   def fromBytes(bytes: ByteVector): Either[PhcError, BcryptSalt] =
-    if (bytes.size == 16L) Right(new BcryptSalt(bytes) {})
+    if (bytes.size == 16L) Right(BcryptSaltImpl(bytes))
     else Left(PhcError(s"Invalid BcryptSalt: $bytes"))
+
+  private final case class BcryptSaltImpl(override val bytes: ByteVector) extends BcryptSalt {
+    override def toBcryptBase64: String =
+      bytes.toBase64(BcryptBase64Alphabet)
+
+    override def show: String =
+      toBcryptBase64
+
+    override def toString: String =
+      s"BcryptSalt($toBcryptBase64)"
+
+    override def toPhc: PhcSalt =
+      safe(PhcSalt.toBase64NoPad(bytes))
+  }
 
   /**
     * Parses a [[BcryptSalt]] with a leading `$` sign.

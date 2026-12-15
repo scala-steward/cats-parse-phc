@@ -140,4 +140,80 @@ object BcryptSuite extends FunSuite {
       expect.same(Right(bcrypt), parsed.map(_.show)) &&
       expect.same(Right(bcrypt), roundtrip.map(_.show))
     }
+
+  test("Bcrypt.toString") {
+    expect.same(
+      "Bcrypt(version = BcryptVersion(2b), cost = BcryptCost(10), salt = BcryptSalt(69SrwAoAUNC5F.gtLEvrNO), hash = BcryptHash(N6VQ5EX89vNqLEqU655Oy9PeT/HRM/a))",
+      bcrypt"$$2b$$10$$69SrwAoAUNC5F.gtLEvrNON6VQ5EX89vNqLEqU655Oy9PeT/HRM/a".toString
+    )
+  }
+
+  test("BcryptVersion.toString") {
+    expect.same("BcryptVersion(2y)", BcryptVersion.`2y`.toString)
+  }
+
+  test("BcryptVersion.equality") {
+    expect.same(Right(BcryptVersion.`2b`), BcryptVersion("2b")) &&
+    expect.same(Right(BcryptVersion.`2b`), BcryptVersion.fromPhc(version"98")) &&
+    expect(BcryptVersion.`2b` != BcryptVersion.`2y`)
+  }
+
+  test("BcryptCost.toString") {
+    expect.same(Right("BcryptCost(4)"), BcryptCost.fromInt(4).map(_.toString)) &&
+    expect.same(Right("BcryptCost(12)"), BcryptCost.fromInt(12).map(_.toString))
+  }
+
+  test("BcryptCost.equality") {
+    expect.same(BcryptCost.fromInt(12), BcryptCost("12")) &&
+    expect(BcryptCost.fromInt(12) != BcryptCost.fromInt(13)) &&
+    expect.same(BcryptCost.fromInt(12).map(_.hashCode), BcryptCost("12").map(_.hashCode))
+  }
+
+  test("BcryptSalt.toString") {
+    expect.same(
+      Right("BcryptSalt(69SrwAoAUNC5F.gtLEvrNO)"),
+      BcryptSalt("69SrwAoAUNC5F.gtLEvrNO").map(_.toString)
+    )
+  }
+
+  test("BcryptSalt.equality") {
+    val salt = BcryptSalt("69SrwAoAUNC5F.gtLEvrNO")
+    expect.same(salt, salt.flatMap(salt => BcryptSalt.fromBytes(salt.bytes))) &&
+    expect(salt != BcryptSalt("FoNsj8vKI9vE1/ijbIoe6e")) &&
+    expect.same(salt.map(_.hashCode), BcryptSalt("69SrwAoAUNC5F.gtLEvrNO").map(_.hashCode))
+  }
+
+  test("BcryptHash.toString") {
+    expect.same(
+      Right("BcryptHash(N6VQ5EX89vNqLEqU655Oy9PeT/HRM/a)"),
+      BcryptHash("N6VQ5EX89vNqLEqU655Oy9PeT/HRM/a").map(_.toString)
+    )
+  }
+
+  test("BcryptHash.equality") {
+    val hash = BcryptHash("N6VQ5EX89vNqLEqU655Oy9PeT/HRM/a")
+    expect.same(hash, hash.flatMap(hash => BcryptHash.fromBytes(hash.bytes))) &&
+    expect(hash != BcryptHash("vjenGlzFMTv3maAc2wtCc8Jhf.GmRkW")) &&
+    expect.same(hash.map(_.hashCode), BcryptHash("N6VQ5EX89vNqLEqU655Oy9PeT/HRM/a").map(_.hashCode))
+  }
+
+  test("BcryptVersion.unapply") {
+    BcryptVersion.`2y` match {
+      case BcryptVersion(value) => expect.same("2y", value)
+    }
+  }
+
+  test("BcryptCost.unapply") {
+    expect.same(Right(4), BcryptCost.fromInt(4).map { case BcryptCost(value) => value })
+  }
+
+  test("BcryptSalt.unapply") {
+    val salt = BcryptSalt("69SrwAoAUNC5F.gtLEvrNO")
+    expect.same(salt.map(_.bytes), salt.map { case BcryptSalt(bytes) => bytes })
+  }
+
+  test("BcryptHash.unapply") {
+    val hash = BcryptHash("N6VQ5EX89vNqLEqU655Oy9PeT/HRM/a")
+    expect.same(hash.map(_.bytes), hash.map { case BcryptHash(bytes) => bytes })
+  }
 }

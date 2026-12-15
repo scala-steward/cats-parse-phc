@@ -52,4 +52,20 @@ object PhcHashSuite extends SimpleIOSuite with Checkers {
     expect(PhcHash.fromBytes(ByteVector.empty).isLeft) &&
     expect.same(Right("AQID"), PhcHash.fromBytes(ByteVector(1, 2, 3)).map(_.show))
   }
+
+  pureTest("PhcHash.toString") {
+    expect.same("PhcHash(AQID)", hash"AQID".toString)
+  }
+
+  pureTest("PhcHash.equality") {
+    expect.same(Right(hash"AQID"), PhcHash.fromBytes(ByteVector(1, 2, 3))) &&
+    expect(hash"AQID" != hash"AQIE") &&
+    expect.same(hash"AQID".hashCode, hash"AQID".hashCode)
+  }
+
+  pureTest("PhcHash.unapply") {
+    hash"AQID" match {
+      case PhcHash(bytes) => expect.same(ByteVector(1, 2, 3), bytes)
+    }
+  }
 }
