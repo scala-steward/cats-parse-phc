@@ -32,16 +32,32 @@ sealed abstract class BcryptCost {
 
 object BcryptCost {
   def apply(cost: String): Either[PhcException, BcryptCost] =
-    cost.toIntOption
-      .toRight(new InvalidBcryptCost(cost))
-      .flatMap(fromInt)
+    if (isValid(cost)) Right(BcryptCostImpl(cost.toInt))
+    else Left(new InvalidBcryptCost(cost))
 
   def unapply(cost: BcryptCost): Some[Int] =
     Some(cost.value)
 
   def fromInt(cost: Int): Either[PhcException, BcryptCost] =
-    if (4 <= cost && cost <= 31) Right(BcryptCostImpl(cost))
+    if (isInRange(cost)) Right(BcryptCostImpl(cost))
     else Left(new InvalidBcryptCost(cost.toString))
+
+  def fromPhc(param: PhcParam): Either[PhcException, BcryptCost] =
+    if (param.name == "r" && isValidPhc(param.value)) Right(BcryptCostImpl(param.value.toInt))
+    else Left(new InvalidBcryptCost(param.show))
+
+  private def isValid(cost: String): Boolean =
+    cost.length == 2 && isDigits(cost) && isInRange(cost.toInt)
+
+  private def isValidPhc(cost: String): Boolean =
+    (cost.length == 1 || cost.length == 2) &&
+      cost.charAt(0) != '0' && isDigits(cost) && isInRange(cost.toInt)
+
+  private def isDigits(cost: String): Boolean =
+    cost.forall(c => '0' <= c && c <= '9')
+
+  private def isInRange(cost: Int): Boolean =
+    4 <= cost && cost <= 31
 
   private final case class BcryptCostImpl(override val value: Int) extends BcryptCost {
     override def show: String =

@@ -57,7 +57,7 @@ object BcryptSuite extends FunSuite {
 
   test("Bcrypt.toPhc.cost") {
     expect.same(
-      Right(Some("6")),
+      Right(Some(param"r=6")),
       Bcrypt
         .parse("$2a$06$DCq7YPn5Rq63x1Lad4cll.TV4S6ytwfsfvkgY8jIucDrjc8deX1s.")
         .flatMap(_.toPhc)
@@ -108,6 +108,52 @@ object BcryptSuite extends FunSuite {
   test("BcryptCost.show") {
     forEach(List(4 -> "04", 9 -> "09", 10 -> "10", 31 -> "31")) { case (cost, expected) =>
       expect.same(Right(expected), BcryptCost.fromInt(cost).map(_.show))
+    }
+  }
+
+  test("BcryptCost.apply") {
+    forEach(List("04" -> 4, "09" -> 9, "10" -> 10, "31" -> 31)) { case (cost, expected) =>
+      expect.same(Right(expected), BcryptCost(cost).map(_.value))
+    } &&
+    forEach(List("4", "03", "32", "004", "+4", "-4", " 4", "\u0661\u0662")) { cost =>
+      expect(BcryptCost(cost).isLeft)
+    }
+  }
+
+  test("BcryptCost.fromPhc") {
+    forEach(List(param"r=4" -> 4, param"r=9" -> 9, param"r=10" -> 10, param"r=31" -> 31)) {
+      case (param, expected) => expect.same(Right(expected), BcryptCost.fromPhc(param).map(_.value))
+    } &&
+    forEach(
+      List(
+        param"r=04",
+        param"r=012",
+        param"r=+12",
+        param"r=3",
+        param"r=32",
+        param"r=",
+        param"r=1a",
+        param"m=12"
+      )
+    )(param => expect(BcryptCost.fromPhc(param).isLeft))
+  }
+
+  test("BcryptCost.roundtrip") {
+    forEach((4 to 31).toList) { value =>
+      val cost = BcryptCost.fromInt(value)
+      expect.same(cost, cost.flatMap(cost => BcryptCost(cost.show))) &&
+      expect.same(cost, cost.flatMap(cost => BcryptCost.fromPhc(cost.toPhc)))
+    }
+  }
+
+  test("Bcrypt.fromPhc.cost") {
+    forEach(List("r=04", "r=012", "r=+12")) { cost =>
+      expect(
+        Phc
+          .parse(s"$$bcrypt$$v=98$$$cost$$8/UtyCqCWPE7HAivNGxtPQ$$P8XS7GZ+/xPsNGsW877Q0/RgVBJTOBc")
+          .flatMap(Bcrypt.fromPhc)
+          .isLeft
+      )
     }
   }
 

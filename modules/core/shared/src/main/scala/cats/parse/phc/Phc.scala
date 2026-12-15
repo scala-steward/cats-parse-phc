@@ -35,7 +35,7 @@ sealed abstract class Phc {
 
   def withoutVersion: Phc
 
-  def param(name: String): Option[String]
+  def param(name: String): Option[PhcParam]
 
   def params: PhcParams
 
@@ -110,7 +110,7 @@ object Phc {
     override def withoutVersion: Phc =
       withVersionOption(None)
 
-    override def param(name: String): Option[String] =
+    override def param(name: String): Option[PhcParam] =
       params.get(name)
 
     override def withParams(params: PhcParams): Phc =
