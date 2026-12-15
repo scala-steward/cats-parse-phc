@@ -53,6 +53,38 @@ object PhcSuite extends FunSuite {
     expect(Phc.parse("$x$a=1,b=2,a=$c2FsdA").isLeft)
   }
 
+  test("Phc.parse.invalid") {
+    forEach(
+      List(
+        "",
+        "argon2id",
+        "$Argon2id",
+        "$" + "a" * 33,
+        "$x$v=",
+        "$x$v=-1",
+        "$x$v=1a",
+        "$x$v=1$v=2",
+        "$x$a=1$v=1",
+        "$x$A=1",
+        "$x$" + "a" * 33 + "=1",
+        "$x$a=1,",
+        "$x$a=b=c",
+        "$x$a=1 2",
+        "$x$$aGFzaA",
+        "$x$c2Fs dA",
+        "$x$c2FsdA$",
+        "$x$c2FsdA$aGFzaA==",
+        "$x$c2FsdA$aGFza",
+        "$x$c2FsdA$aGFz.aA",
+        "$x$c2FsdA$aGFzaA$x"
+      )
+    )(phc => expect(Phc.parse(phc).isLeft))
+  }
+
+  test("Phc.parse.trailingBits") {
+    expect.same(Right("$x$c2FsdA$aGFzaA"), Phc.parse("$x$c2FsdA$aGFzaB").map(_.show))
+  }
+
   test("Phc.withParams") {
     val original = phc"$$x$$a=1$$c2FsdA"
     expect.same("$x$a=2,b=3$c2FsdA", original.withParams(params"a=2,b=3").show) &&
