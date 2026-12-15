@@ -63,7 +63,7 @@ object BcryptSalt {
       s"BcryptSalt($toBcryptBase64)"
 
     override def toPhc: PhcSalt =
-      safe(PhcSalt.toBase64NoPad(bytes))
+      safe(PhcSalt.fromBytes(bytes))
   }
 
   /**

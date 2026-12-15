@@ -165,8 +165,8 @@ object PhcExceptionSuite extends FunSuite {
       List(
         PhcSalt("") -> "the salt is invalid: it is empty",
         PhcSalt("a b") -> "the salt is invalid: it has characters outside [a-zA-Z0-9/+.-]",
-        PhcSalt.toBase64NoPad(ByteVector.empty) -> "the salt is invalid: it is empty",
-        salt"a.b".fromBase64NoPad -> "the salt is invalid: it is not valid base64 without padding"
+        PhcSalt.fromBytes(ByteVector.empty) -> "the salt is invalid: it is empty",
+        salt"a.b".toBytes -> "the salt is invalid: it is not valid base64 without padding"
       )
     ) {
       case (Left(e: InvalidSalt), message) => expect.eql(message, e.message)
@@ -293,7 +293,7 @@ object PhcExceptionSuite extends FunSuite {
         Bcrypt.parse(bcrypt.replace("$10$", "$1$")),
         Bcrypt.parse(bcrypt.replace("$2b$", "$2x$")).flatMap(_.toPhc),
         PhcSalt(phcSalt + " "),
-        PhcSalt(phcSalt + ".").flatMap(_.fromBase64NoPad),
+        PhcSalt(phcSalt + ".").flatMap(_.toBytes),
         PhcHash(phcHash + " "),
         BcryptSalt(bcryptSalt + "A"),
         BcryptHash(bcryptHash + "A"),

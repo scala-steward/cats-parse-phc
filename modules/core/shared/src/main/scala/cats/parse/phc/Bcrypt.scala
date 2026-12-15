@@ -77,7 +77,7 @@ object Bcrypt {
         .flatMap(BcryptCost.fromPhc)
       salt <- phc.salt
         .toRight(new MissingSalt())
-        .flatMap(_.fromBase64NoPad)
+        .flatMap(_.toBytes)
         .flatMap(BcryptSalt.fromBytes)
       hash <- phc.hash
         .toRight(new MissingHash())
