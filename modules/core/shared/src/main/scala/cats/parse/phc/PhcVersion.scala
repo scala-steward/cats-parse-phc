@@ -22,7 +22,7 @@ import cats.Show
 import cats.parse.Parser
 import cats.parse.phc.PhcException.InvalidVersion
 
-sealed abstract class PhcVersion {
+sealed abstract class PhcVersion extends Product with Serializable {
   def value: String
 
   def show: String
@@ -52,6 +52,9 @@ object PhcVersion {
   private final case class PhcVersionImpl(override val value: String) extends PhcVersion {
     override def show: String =
       value
+
+    override def productPrefix: String =
+      "PhcVersion"
 
     override def toString: String =
       s"PhcVersion($value)"

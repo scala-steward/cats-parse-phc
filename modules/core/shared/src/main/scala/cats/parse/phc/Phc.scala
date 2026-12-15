@@ -22,7 +22,7 @@ import cats.Show
 import cats.parse.Parser
 import cats.parse.phc.PhcException.ParseError
 
-sealed abstract class Phc {
+sealed abstract class Phc extends Product with Serializable {
   def id: PhcId
 
   def withId(id: PhcId): Phc
@@ -143,6 +143,9 @@ object Phc {
       hash.foreach(hash => sb.append('$').append(hash.show))
       sb.toString
     }
+
+    override def productPrefix: String =
+      "Phc"
 
     override def toString: String =
       productElementNames

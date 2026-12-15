@@ -23,7 +23,7 @@ import cats.parse.Parser
 import cats.parse.phc.PhcException.InvalidBcryptHash
 import scodec.bits.ByteVector
 
-sealed abstract class BcryptHash {
+sealed abstract class BcryptHash extends Product with Serializable {
   def bytes: ByteVector
 
   def toBcryptBase64: String
@@ -58,6 +58,9 @@ object BcryptHash {
 
     override def show: String =
       toBcryptBase64
+
+    override def productPrefix: String =
+      "BcryptHash"
 
     override def toString: String =
       "BcryptHash(***)"

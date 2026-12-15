@@ -24,7 +24,7 @@ import cats.parse.phc.PhcException.InvalidBcryptVersion
 import cats.parse.phc.PhcException.RejectedVersion
 import cats.parse.phc.PhcException.UnsupportedBcryptVersion
 
-sealed abstract class BcryptVersion {
+sealed abstract class BcryptVersion extends Product with Serializable {
   def value: String
 
   def toPhc: Either[PhcException, PhcVersion]
@@ -58,6 +58,9 @@ object BcryptVersion {
   ) extends BcryptVersion {
     override def show: String =
       value
+
+    override def productPrefix: String =
+      "BcryptVersion"
 
     override def toString: String =
       s"BcryptVersion($value)"

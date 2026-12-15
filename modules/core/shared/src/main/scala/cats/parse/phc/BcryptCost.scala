@@ -22,7 +22,7 @@ import cats.Show
 import cats.parse.Parser
 import cats.parse.phc.PhcException.InvalidBcryptCost
 
-sealed abstract class BcryptCost {
+sealed abstract class BcryptCost extends Product with Serializable {
   def value: Int
 
   def show: String
@@ -65,6 +65,9 @@ object BcryptCost {
 
     override def toPhc: PhcParam =
       safe(PhcParam("r", value.toString))
+
+    override def productPrefix: String =
+      "BcryptCost"
 
     override def toString: String =
       s"BcryptCost($value)"

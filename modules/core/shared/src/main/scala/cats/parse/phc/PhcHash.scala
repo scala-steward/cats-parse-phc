@@ -24,7 +24,7 @@ import cats.parse.phc.PhcException.InvalidHash
 import scodec.bits.Bases.Alphabets.Base64NoPad
 import scodec.bits.ByteVector
 
-sealed abstract class PhcHash {
+sealed abstract class PhcHash extends Product with Serializable {
   def bytes: ByteVector
 
   def toBase64NoPad: String
@@ -66,6 +66,9 @@ object PhcHash {
 
     override def show: String =
       toBase64NoPad
+
+    override def productPrefix: String =
+      "PhcHash"
 
     override def toString: String =
       "PhcHash(***)"

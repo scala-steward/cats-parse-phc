@@ -26,7 +26,7 @@ import cats.parse.phc.PhcException.MissingSalt
 import cats.parse.phc.PhcException.ParseError
 import cats.parse.phc.PhcException.RejectedId
 
-sealed abstract class Bcrypt {
+sealed abstract class Bcrypt extends Product with Serializable {
   def version: BcryptVersion
 
   def withVersion(version: BcryptVersion): Bcrypt
@@ -101,6 +101,9 @@ object Bcrypt {
 
     override def show: String =
       s"$$${version.show}$$${cost.show}$$${salt.show}${hash.show}"
+
+    override def productPrefix: String =
+      "Bcrypt"
 
     override def toString: String =
       productElementNames

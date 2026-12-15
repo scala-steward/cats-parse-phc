@@ -24,7 +24,7 @@ import cats.parse.phc.PhcException.InvalidSalt
 import scodec.bits.Bases.Alphabets.Base64NoPad
 import scodec.bits.ByteVector
 
-sealed abstract class PhcSalt {
+sealed abstract class PhcSalt extends Product with Serializable {
   def value: String
 
   /**
@@ -72,6 +72,9 @@ object PhcSalt {
 
     override def show: String =
       value
+
+    override def productPrefix: String =
+      "PhcSalt"
 
     override def toString: String =
       "PhcSalt(***)"

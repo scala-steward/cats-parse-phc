@@ -57,6 +57,11 @@ object PhcHashSuite extends SimpleIOSuite with Checkers {
     expect.same("PhcHash(***)", hash"AQID".toString)
   }
 
+  pureTest("PhcHash.productPrefix") {
+    val product: Product with Serializable = hash"AQID"
+    expect.same("PhcHash", product.productPrefix)
+  }
+
   pureTest("PhcHash.equality") {
     expect.same(Right(hash"AQID"), PhcHash.fromBytes(ByteVector(1, 2, 3))) &&
     expect(hash"AQID" != hash"AQIE") &&
