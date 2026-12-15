@@ -23,20 +23,20 @@ import cats.parse.Parser
 import scodec.bits.Bases.Alphabets.Base64NoPad
 import scodec.bits.ByteVector
 
-sealed abstract case class PhcHash(bytes: ByteVector) {
-  final def toBase64NoPad: String =
-    bytes.toBase64NoPad
+sealed abstract class PhcHash {
+  def bytes: ByteVector
 
-  final def show: String =
-    toBase64NoPad
+  def toBase64NoPad: String
 
-  override final def toString: String =
-    s"PhcHash($toBase64NoPad)"
+  def show: String
 }
 
 object PhcHash {
   def apply(hash: String): Either[PhcError, PhcHash] =
     fromBase64NoPad(hash)
+
+  def unapply(hash: PhcHash): Some[ByteVector] =
+    Some(hash.bytes)
 
   def fromBase64NoPad(hash: String): Either[PhcError, PhcHash] =
     if (isValidHash(hash))
@@ -47,7 +47,7 @@ object PhcHash {
     else Left(PhcError(s"Invalid PhcHash: $hash"))
 
   def fromBytes(bytes: ByteVector): Either[PhcError, PhcHash] =
-    if (bytes.nonEmpty) Right(new PhcHash(bytes) {})
+    if (bytes.nonEmpty) Right(PhcHashImpl(bytes))
     else Left(PhcError(s"Invalid PhcHash: $bytes"))
 
   private def isValidHash(hash: String): Boolean =
@@ -57,6 +57,17 @@ object PhcHash {
         ('0' <= c && c <= '9') ||
         c == '+' || c == '/'
     )
+
+  private final case class PhcHashImpl(override val bytes: ByteVector) extends PhcHash {
+    override def toBase64NoPad: String =
+      bytes.toBase64NoPad
+
+    override def show: String =
+      toBase64NoPad
+
+    override def toString: String =
+      s"PhcHash($toBase64NoPad)"
+  }
 
   /**
     * Parses a [[PhcHash]] with a leading `$` sign.

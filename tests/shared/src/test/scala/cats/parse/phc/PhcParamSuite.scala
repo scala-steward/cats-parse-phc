@@ -39,4 +39,17 @@ object PhcParamSuite extends FunSuite {
     expect.same("PhcParam(a=b)", param"a=b".toString) &&
     expect.same("PhcParam(a=)", param"a=".toString)
   }
+
+  test("PhcParam.equality") {
+    expect.eql(param"a=1", param"a=1") &&
+    expect(param"a=1" != param"a=2") &&
+    expect(param"a=1" != param"b=1") &&
+    expect.same(param"a=1".hashCode, param"a=1".hashCode)
+  }
+
+  test("PhcParam.unapply") {
+    param"m=65536" match {
+      case PhcParam(name, value) => expect.same("m", name) && expect.same("65536", value)
+    }
+  }
 }

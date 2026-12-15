@@ -44,4 +44,20 @@ object PhcSaltSuite extends SimpleIOSuite with Checkers {
       PhcSalt("gZiV/M1gPc22ElAH/Jh1Hw")
     )
   }
+
+  pureTest("PhcSalt.toString") {
+    expect.same("PhcSalt(gZiV/M1gPc22ElAH/Jh1Hw)", salt"gZiV/M1gPc22ElAH/Jh1Hw".toString)
+  }
+
+  pureTest("PhcSalt.equality") {
+    expect.eql(salt"gZiV/M1gPc22ElAH/Jh1Hw", salt"gZiV/M1gPc22ElAH/Jh1Hw") &&
+    expect(salt"gZiV/M1gPc22ElAH/Jh1Hw" != salt"YWJjZGVmZ2g") &&
+    expect.same(salt"gZiV/M1gPc22ElAH/Jh1Hw".hashCode, salt"gZiV/M1gPc22ElAH/Jh1Hw".hashCode)
+  }
+
+  pureTest("PhcSalt.unapply") {
+    salt"gZiV/M1gPc22ElAH/Jh1Hw" match {
+      case PhcSalt(value) => expect.same("gZiV/M1gPc22ElAH/Jh1Hw", value)
+    }
+  }
 }

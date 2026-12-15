@@ -21,46 +21,44 @@ import cats.Hash
 import cats.Show
 import cats.parse.Parser
 
-sealed abstract case class BcryptVersion(value: String) {
+sealed abstract class BcryptVersion {
+  def value: String
+
   def toPhc: Either[PhcError, PhcVersion]
 
-  final def show: String =
-    value
+  def show: String
 }
 
 object BcryptVersion {
   val `2`: BcryptVersion =
-    new BcryptVersion("2") {
-      override val toPhc: Either[PhcError, PhcVersion] =
-        unsupported(value)
-    }
+    BcryptVersionImpl("2")(toPhc = unsupported("2"))
 
   val `2a`: BcryptVersion =
-    new BcryptVersion("2a") {
-      override val toPhc: Either[PhcError, PhcVersion] =
-        PhcVersion("97")
-    }
+    BcryptVersionImpl("2a")(toPhc = PhcVersion("97"))
 
   val `2b`: BcryptVersion =
-    new BcryptVersion("2b") {
-      override val toPhc: Either[PhcError, PhcVersion] =
-        PhcVersion("98")
-    }
+    BcryptVersionImpl("2b")(toPhc = PhcVersion("98"))
 
   val `2x`: BcryptVersion =
-    new BcryptVersion("2x") {
-      override val toPhc: Either[PhcError, PhcVersion] =
-        unsupported(value)
-    }
+    BcryptVersionImpl("2x")(toPhc = unsupported("2x"))
 
   val `2y`: BcryptVersion =
-    new BcryptVersion("2y") {
-      override val toPhc: Either[PhcError, PhcVersion] =
-        PhcVersion("98")
-    }
+    BcryptVersionImpl("2y")(toPhc = PhcVersion("98"))
 
   private def unsupported(version: String): Either[PhcError, PhcVersion] =
     Left(PhcError(s"Unsupported BcryptVersion for PhcVersion: $version"))
+
+  private final case class BcryptVersionImpl(
+    override val value: String
+  )(
+    override val toPhc: Either[PhcError, PhcVersion]
+  ) extends BcryptVersion {
+    override def show: String =
+      value
+
+    override def toString: String =
+      s"BcryptVersion($value)"
+  }
 
   def apply(version: String): Either[PhcError, BcryptVersion] =
     version match {
@@ -71,6 +69,9 @@ object BcryptVersion {
       case "2y" => Right(`2y`)
       case _ => Left(PhcError(s"Invalid BcryptVersion: $version"))
     }
+
+  def unapply(version: BcryptVersion): Some[String] =
+    Some(version.value)
 
   /**
     * Returns bcrypt 2a for version 97 and bcrypt 2b for version 98,

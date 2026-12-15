@@ -27,4 +27,20 @@ object PhcIdSuite extends FunSuite {
       PhcId("argon2id")
     )
   }
+
+  test("PhcId.toString") {
+    expect.same("PhcId(argon2id)", id"argon2id".toString)
+  }
+
+  test("PhcId.equality") {
+    expect.eql(id"argon2id", id"argon2id") &&
+    expect(id"argon2id" != id"argon2i") &&
+    expect.same(id"argon2id".hashCode, id"argon2id".hashCode)
+  }
+
+  test("PhcId.unapply") {
+    id"argon2id" match {
+      case PhcId(value) => expect.same("argon2id", value)
+    }
+  }
 }

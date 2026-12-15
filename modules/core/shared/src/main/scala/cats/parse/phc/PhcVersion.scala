@@ -21,17 +21,21 @@ import cats.Hash
 import cats.Show
 import cats.parse.Parser
 
-sealed abstract case class PhcVersion(value: String) {
-  def show: String =
-    value
+sealed abstract class PhcVersion {
+  def value: String
+
+  def show: String
 }
 
 object PhcVersion {
   def apply(version: String): Either[PhcError, PhcVersion] =
     if (isValid(version))
-      Right(new PhcVersion(version) {})
+      Right(PhcVersionImpl(version))
     else
       Left(PhcError(s"Invalid PhcVersion: $version"))
+
+  def unapply(version: PhcVersion): Some[String] =
+    Some(version.value)
 
   private def isValid(version: String): Boolean =
     version.nonEmpty &&
@@ -43,6 +47,14 @@ object PhcVersion {
 
   def fromLong(version: Long): Either[PhcError, PhcVersion] =
     apply(version.toString)
+
+  private final case class PhcVersionImpl(override val value: String) extends PhcVersion {
+    override def show: String =
+      value
+
+    override def toString: String =
+      s"PhcVersion($value)"
+  }
 
   /**
     * Parses a [[PhcVersion]] with leading `\$v=` identification.

@@ -21,15 +21,19 @@ import cats.Hash
 import cats.Show
 import cats.parse.Parser
 
-sealed abstract case class PhcId(value: String) {
-  def show: String =
-    value
+sealed abstract class PhcId {
+  def value: String
+
+  def show: String
 }
 
 object PhcId {
   def apply(id: String): Either[PhcError, PhcId] =
-    if (isValidId(id)) Right(new PhcId(id) {})
+    if (isValidId(id)) Right(PhcIdImpl(id))
     else Left(PhcError(s"Invalid PhcId: $id"))
+
+  def unapply(id: PhcId): Some[String] =
+    Some(id.value)
 
   private def isValidId(id: String): Boolean =
     1 <= id.length && id.length <= 32 && id.forall(c =>
@@ -37,6 +41,14 @@ object PhcId {
         ('0' <= c && c <= '9') ||
         c == '-'
     )
+
+  private final case class PhcIdImpl(override val value: String) extends PhcId {
+    override def show: String =
+      value
+
+    override def toString: String =
+      s"PhcId($value)"
+  }
 
   /**
     * Parses a [[PhcId]] with a leading `$` sign.

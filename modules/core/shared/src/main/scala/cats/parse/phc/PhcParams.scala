@@ -22,30 +22,41 @@ import cats.Show
 import cats.parse.Parser
 import cats.parse.Parser0
 
-sealed abstract case class PhcParams(toList: List[PhcParam]) {
-  def get(name: String): Option[String] =
-    toList.find(_.name == name).map(_.value)
+sealed abstract class PhcParams {
+  def toList: List[PhcParam]
 
-  def show: String =
-    toList.map(_.show).mkString(",")
+  def get(name: String): Option[String]
 
-  override final def toString: String =
-    toList.mkString("PhcParams(", ", ", ")")
+  def show: String
 }
 
 object PhcParams {
   val empty: PhcParams =
-    new PhcParams(List.empty) {}
+    PhcParamsImpl(List.empty)
 
   def apply(params: List[PhcParam]): Either[PhcError, PhcParams] =
     if (params.isEmpty) Right(empty)
     else {
       val names = params.map(_.name)
       names.diff(names.distinct) match {
-        case Nil => Right(new PhcParams(params) {})
+        case Nil => Right(PhcParamsImpl(params))
         case duplicates => Left(PhcError(s"Duplicate PhcParam names: ${duplicates.distinct.mkString(", ")}"))
       }
     }
+
+  def unapply(params: PhcParams): Some[List[PhcParam]] =
+    Some(params.toList)
+
+  private final case class PhcParamsImpl(override val toList: List[PhcParam]) extends PhcParams {
+    override def get(name: String): Option[String] =
+      toList.find(_.name == name).map(_.value)
+
+    override def show: String =
+      toList.map(_.show).mkString(",")
+
+    override def toString: String =
+      toList.mkString("PhcParams(", ", ", ")")
+  }
 
   /**
     * Parses [[PhcParams]] with a leading `$` sign.

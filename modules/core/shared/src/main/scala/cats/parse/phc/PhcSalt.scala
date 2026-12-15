@@ -23,19 +23,16 @@ import cats.parse.Parser
 import scodec.bits.Bases.Alphabets.Base64NoPad
 import scodec.bits.ByteVector
 
-sealed abstract case class PhcSalt(value: String) {
+sealed abstract class PhcSalt {
+  def value: String
 
   /**
     * Return a new `ByteVector` by first decoding the
     * salt using Base64 encoding without `=` padding.
     */
-  final def fromBase64NoPad: Either[PhcError, ByteVector] =
-    ByteVector
-      .fromBase64(value, Base64NoPad)
-      .toRight(PhcError(s"Failed Base64NoPad decoding: $value"))
+  def fromBase64NoPad: Either[PhcError, ByteVector]
 
-  final def show: String =
-    value
+  def show: String
 }
 
 object PhcSalt {
@@ -44,8 +41,11 @@ object PhcSalt {
     * Return a new [[PhcSalt]] from an encoded salt.
     */
   def apply(salt: String): Either[PhcError, PhcSalt] =
-    if (isValidSalt(salt)) Right(new PhcSalt(salt) {})
+    if (isValidSalt(salt)) Right(PhcSaltImpl(salt))
     else Left(PhcError(s"Invalid PhcSalt: $salt"))
+
+  def unapply(salt: PhcSalt): Some[String] =
+    Some(salt.value)
 
   /**
     * Return a new [[PhcSalt]] by first encoding the
@@ -61,6 +61,19 @@ object PhcSalt {
         ('0' <= c && c <= '9') ||
         c == '/' || c == '+' || c == '.' || c == '-'
     )
+
+  private final case class PhcSaltImpl(override val value: String) extends PhcSalt {
+    override def fromBase64NoPad: Either[PhcError, ByteVector] =
+      ByteVector
+        .fromBase64(value, Base64NoPad)
+        .toRight(PhcError(s"Failed Base64NoPad decoding: $value"))
+
+    override def show: String =
+      value
+
+    override def toString: String =
+      s"PhcSalt($value)"
+  }
 
   /**
     * Parses a [[PhcSalt]] with a leading `$` sign.
