@@ -20,6 +20,7 @@ package cats.parse.phc
 import cats.Hash
 import cats.Show
 import cats.parse.Parser
+import cats.parse.phc.PhcException.ParseError
 
 sealed abstract class Phc {
   def id: PhcId
@@ -165,8 +166,8 @@ object Phc {
     }
   }
 
-  def parse(phc: String): Either[Parser.Error, Phc] =
-    parser.parseAll(phc)
+  def parse(phc: String): Either[PhcException, Phc] =
+    parser.parseAll(phc).left.map(new ParseError("the PHC string", _))
 
   implicit val phcHash: Hash[Phc] =
     Hash.fromUniversalHashCode

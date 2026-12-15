@@ -86,15 +86,15 @@ object BcryptSuite extends FunSuite {
     forEach(
       List(
         phc"$$argon2id$$v=98$$r=10$$8/UtyCqCWPE7HAivNGxtPQ$$P8XS7GZ+/xPsNGsW877Q0/RgVBJTOBc" ->
-          "Invalid PhcId for Bcrypt: argon2id",
+          "the id [argon2id] was rejected, expected [bcrypt]",
         phc"$$bcrypt$$v=98$$8/UtyCqCWPE7HAivNGxtPQ$$P8XS7GZ+/xPsNGsW877Q0/RgVBJTOBc" ->
-          "Missing PhcParam [r] for BcryptCost",
+          "the param [r] is missing",
         phc"$$bcrypt$$v=98$$r=10" ->
-          "Missing PhcSalt for BcryptSalt",
+          "the salt is missing",
         phc"$$bcrypt$$v=98$$r=10$$8/UtyCqCWPE7HAivNGxtPQ" ->
-          "Missing PhcHash for BcryptHash"
+          "the hash is missing"
       )
-    ) { case (phc, message) => expect.same(Left(PhcError(message)), Bcrypt.fromPhc(phc)) }
+    ) { case (phc, message) => expect.same(Left(message), Bcrypt.fromPhc(phc).left.map(_.message)) }
   }
 
   test("BcryptVersion.toPhc") {

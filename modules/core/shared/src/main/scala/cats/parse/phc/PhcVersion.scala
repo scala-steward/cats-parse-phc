@@ -20,6 +20,7 @@ package cats.parse.phc
 import cats.Hash
 import cats.Show
 import cats.parse.Parser
+import cats.parse.phc.PhcException.InvalidVersion
 
 sealed abstract class PhcVersion {
   def value: String
@@ -28,11 +29,11 @@ sealed abstract class PhcVersion {
 }
 
 object PhcVersion {
-  def apply(version: String): Either[PhcError, PhcVersion] =
+  def apply(version: String): Either[PhcException, PhcVersion] =
     if (isValid(version))
       Right(PhcVersionImpl(version))
     else
-      Left(PhcError(s"Invalid PhcVersion: $version"))
+      Left(new InvalidVersion(version))
 
   def unapply(version: PhcVersion): Some[String] =
     Some(version.value)
@@ -42,10 +43,10 @@ object PhcVersion {
       version.forall(c => '0' <= c && c <= '9') &&
       (version.length == 1 || version.charAt(0) != '0')
 
-  def fromInt(version: Int): Either[PhcError, PhcVersion] =
+  def fromInt(version: Int): Either[PhcException, PhcVersion] =
     apply(version.toString)
 
-  def fromLong(version: Long): Either[PhcError, PhcVersion] =
+  def fromLong(version: Long): Either[PhcException, PhcVersion] =
     apply(version.toString)
 
   private final case class PhcVersionImpl(override val value: String) extends PhcVersion {

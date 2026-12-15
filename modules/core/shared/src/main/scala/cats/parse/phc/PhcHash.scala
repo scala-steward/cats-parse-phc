@@ -20,6 +20,7 @@ package cats.parse.phc
 import cats.Hash
 import cats.Show
 import cats.parse.Parser
+import cats.parse.phc.PhcException.InvalidHash
 import scodec.bits.Bases.Alphabets.Base64NoPad
 import scodec.bits.ByteVector
 
@@ -32,23 +33,24 @@ sealed abstract class PhcHash {
 }
 
 object PhcHash {
-  def apply(hash: String): Either[PhcError, PhcHash] =
+  def apply(hash: String): Either[PhcException, PhcHash] =
     fromBase64NoPad(hash)
 
   def unapply(hash: PhcHash): Some[ByteVector] =
     Some(hash.bytes)
 
-  def fromBase64NoPad(hash: String): Either[PhcError, PhcHash] =
+  def fromBase64NoPad(hash: String): Either[PhcException, PhcHash] =
     if (isValidHash(hash))
       ByteVector
         .fromBase64(hash, Base64NoPad)
-        .toRight(PhcError(s"Invalid PhcHash: $hash"))
+        .toRight(new InvalidHash("it is not valid base64 without padding"))
         .flatMap(fromBytes)
-    else Left(PhcError(s"Invalid PhcHash: $hash"))
+    else if (hash.isEmpty) Left(new InvalidHash("it is empty"))
+    else Left(new InvalidHash("it has characters outside [A-Za-z0-9+/]"))
 
-  def fromBytes(bytes: ByteVector): Either[PhcError, PhcHash] =
+  def fromBytes(bytes: ByteVector): Either[PhcException, PhcHash] =
     if (bytes.nonEmpty) Right(PhcHashImpl(bytes))
-    else Left(PhcError(s"Invalid PhcHash: $bytes"))
+    else Left(new InvalidHash("it is empty"))
 
   private def isValidHash(hash: String): Boolean =
     hash.nonEmpty && hash.forall(c =>

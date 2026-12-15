@@ -55,7 +55,7 @@ object syntax {
     ) =
       Bcrypt.parse(s) match {
         case Right(_) => Right('{ _root_.cats.parse.phc.Bcrypt.parse(${ Expr(s) }).toOption.get })
-        case Left(e) => Left(show"Invalid Bcrypt:\n$e")
+        case Left(e) => Left(parseFailure("Bcrypt", e))
       }
   }
 
@@ -67,7 +67,7 @@ object syntax {
     ) =
       Phc.parse(s) match {
         case Right(_) => Right('{ _root_.cats.parse.phc.Phc.parse(${ Expr(s) }).toOption.get })
-        case Left(e) => Left(show"Invalid Phc:\n$e")
+        case Left(e) => Left(parseFailure("Phc", e))
       }
   }
 
@@ -104,7 +104,7 @@ object syntax {
       PhcParam.parse(s) match {
         case Right(_) =>
           Right('{ _root_.cats.parse.phc.PhcParam.parse(${ Expr(s) }).toOption.get })
-        case Left(e) => Left(show"Invalid PhcParam:\n$e")
+        case Left(e) => Left(parseFailure("PhcParam", e))
       }
   }
 
@@ -117,7 +117,7 @@ object syntax {
       PhcParams.parseSyntax(s) match {
         case Right(_) =>
           Right('{ _root_.cats.parse.phc.PhcParams.parseSyntax(${ Expr(s) }).toOption.get })
-        case Left(e) => Left(show"Invalid PhcParams:\n$e")
+        case Left(e) => Left(parseFailure("PhcParams", e))
       }
   }
 
@@ -144,4 +144,10 @@ object syntax {
         case Left(e) => Left(e.getMessage)
       }
   }
+
+  private def parseFailure(name: String, e: PhcException): String =
+    e match {
+      case e: PhcException.ParseError => show"Invalid $name:\n${e.error}"
+      case e => e.getMessage
+    }
 }

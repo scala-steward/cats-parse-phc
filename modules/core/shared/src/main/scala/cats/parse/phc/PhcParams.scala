@@ -21,6 +21,8 @@ import cats.Hash
 import cats.Show
 import cats.parse.Parser
 import cats.parse.Parser0
+import cats.parse.phc.PhcException.DuplicateParamNames
+import cats.parse.phc.PhcException.ParseError
 
 sealed abstract class PhcParams {
   def toList: List[PhcParam]
@@ -34,13 +36,13 @@ object PhcParams {
   val empty: PhcParams =
     PhcParamsImpl(List.empty)
 
-  def apply(params: List[PhcParam]): Either[PhcError, PhcParams] =
+  def apply(params: List[PhcParam]): Either[PhcException, PhcParams] =
     if (params.isEmpty) Right(empty)
     else {
       val names = params.map(_.name)
       names.diff(names.distinct) match {
         case Nil => Right(PhcParamsImpl(params))
-        case duplicates => Left(PhcError(s"Duplicate PhcParam names: ${duplicates.distinct.mkString(", ")}"))
+        case duplicates => Left(new DuplicateParamNames(duplicates.distinct))
       }
     }
 
@@ -79,8 +81,8 @@ object PhcParams {
     *
     * Primarily to support `params"a=b,c=d"` String-interpolation.
     */
-  def parseSyntax(params: String): Either[Parser.Error, PhcParams] =
-    parserSyntax.parseAll(params)
+  def parseSyntax(params: String): Either[PhcException, PhcParams] =
+    parserSyntax.parseAll(params).left.map(new ParseError("the params", _))
 
   implicit val phcParamsHash: Hash[PhcParams] =
     Hash.fromUniversalHashCode
