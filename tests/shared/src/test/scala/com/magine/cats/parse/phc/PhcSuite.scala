@@ -42,6 +42,18 @@ object PhcSuite extends FunSuite {
     )
   }
 
+  test("Phc.parse.duplicateParams") {
+    expect(Phc.parse("$x$a=1,a=2").isLeft) &&
+    expect(Phc.parse("$x$a=1,b=2,a=$c2FsdA").isLeft)
+  }
+
+  test("Phc.withParams") {
+    val original = phc"$$x$$a=1$$c2FsdA"
+    expect.same("$x$a=2,b=3$c2FsdA", original.withParams(params"a=2,b=3").show) &&
+    expect.same("$x$c2FsdA", original.withoutParams.show) &&
+    expect.same(Some("3"), original.withParams(params"a=2,b=3").param("b"))
+  }
+
   test("Phc.syntax") {
     expect.same(
       Right(

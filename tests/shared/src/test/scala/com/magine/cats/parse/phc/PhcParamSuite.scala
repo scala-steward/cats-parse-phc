@@ -34,4 +34,9 @@ object PhcParamSuite extends FunSuite {
       PhcParam("a", "")
     )
   }
+
+  test("PhcParam.toString") {
+    expect.same("PhcParam(a=b)", param"a=b".toString) &&
+    expect.same("PhcParam(a=)", param"a=".toString)
+  }
 }

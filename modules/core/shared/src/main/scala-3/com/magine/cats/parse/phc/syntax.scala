@@ -34,7 +34,7 @@ object syntax {
     inline def param(inline args: Any*): PhcParam =
       ${ PhcParamLiteral('ctx, 'args) }
 
-    inline def params(inline args: Any*): List[PhcParam] =
+    inline def params(inline args: Any*): PhcParams =
       ${ PhcParamsLiteral('ctx, 'args) }
 
     inline def phc(inline args: Any*): Phc =
@@ -108,7 +108,7 @@ object syntax {
       }
   }
 
-  object PhcParamsLiteral extends Literally[List[PhcParam]] {
+  object PhcParamsLiteral extends Literally[PhcParams] {
     def validate(
       s: String
     )(

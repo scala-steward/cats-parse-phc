@@ -24,6 +24,9 @@ import cats.parse.Parser
 sealed abstract case class PhcParam(name: String, value: String) {
   def show: String =
     s"$name=$value"
+
+  override final def toString: String =
+    s"PhcParam($name=$value)"
 }
 
 object PhcParam {

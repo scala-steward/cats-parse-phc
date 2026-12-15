@@ -22,9 +22,42 @@ import weaver.FunSuite
 
 object PhcParamsSuite extends FunSuite {
   test("PhcParams.syntax") {
-    expect.eql(List.empty[PhcParam], params"") &&
-    expect.eql(List(param"a=b"), params"a=b") &&
-    expect.eql(List(param"a=b", param"c=d"), params"a=b,c=d") &&
-    expect.eql(List(param"a=", param"b=1"), params"a=,b=1")
+    expect.eql(PhcParams.empty, params"") &&
+    expect.eql(List(param"a=b"), params"a=b".toList) &&
+    expect.eql(List(param"a=b", param"c=d"), params"a=b,c=d".toList) &&
+    expect.eql(List(param"a=", param"b=1"), params"a=,b=1".toList)
+  }
+
+  test("PhcParams.apply") {
+    expect.same(Right(PhcParams.empty), PhcParams(List.empty)) &&
+    expect.same(Right(params"a=1,b=2"), PhcParams(List(param"a=1", param"b=2"))) &&
+    expect.same(
+      Left(PhcError("Duplicate PhcParam names: a, b")),
+      PhcParams(List(param"a=1", param"b=2", param"a=3", param"b=4"))
+    ) &&
+    expect.same(
+      Left(PhcError("Duplicate PhcParam names: a")),
+      PhcParams(List(param"a=1", param"a=2", param"a=3"))
+    )
+  }
+
+  test("PhcParams.parseSyntax.duplicateNames") {
+    expect(PhcParams.parseSyntax("a=1,a=2").isLeft) &&
+    expect(PhcParams.parseSyntax("a=1,b=2,a=").isLeft)
+  }
+
+  test("PhcParams.get") {
+    expect.same(Some("2"), params"a=1,b=2".get("b")) &&
+    expect.same(None, params"a=1,b=2".get("c"))
+  }
+
+  test("PhcParams.show") {
+    expect.same("", PhcParams.empty.show) &&
+    expect.same("a=1,b=", params"a=1,b=".show)
+  }
+
+  test("PhcParams.toString") {
+    expect.same("PhcParams()", PhcParams.empty.toString) &&
+    expect.same("PhcParams(PhcParam(a=1), PhcParam(b=))", params"a=1,b=".toString)
   }
 }
