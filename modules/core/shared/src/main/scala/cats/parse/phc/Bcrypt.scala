@@ -20,6 +20,11 @@ package cats.parse.phc
 import cats.Hash
 import cats.Show
 import cats.parse.Parser
+import cats.parse.phc.PhcException.MissingHash
+import cats.parse.phc.PhcException.MissingParam
+import cats.parse.phc.PhcException.MissingSalt
+import cats.parse.phc.PhcException.ParseError
+import cats.parse.phc.PhcException.RejectedId
 
 sealed abstract class Bcrypt {
   def version: BcryptVersion
@@ -38,7 +43,7 @@ sealed abstract class Bcrypt {
 
   def show: String
 
-  def toPhc: Either[PhcError, Phc]
+  def toPhc: Either[PhcException, Phc]
 }
 
 object Bcrypt {
@@ -55,11 +60,11 @@ object Bcrypt {
     *
     * A missing version is read as bcrypt 2a, like `@phc/bcrypt` does.
     */
-  def fromPhc(phc: Phc): Either[PhcError, Bcrypt] =
+  def fromPhc(phc: Phc): Either[PhcException, Bcrypt] =
     for {
       _ <- Either.cond(
         test = phc.id == Bcrypt.phcId,
-        left = PhcError(s"Invalid PhcId for Bcrypt: ${phc.id.show}"),
+        left = new RejectedId(phc.id.value, Bcrypt.phcId.value),
         right = ()
       )
       version <- phc.version match {
@@ -68,14 +73,14 @@ object Bcrypt {
       }
       cost <- phc
         .param("r")
-        .toRight(PhcError("Missing PhcParam [r] for BcryptCost"))
+        .toRight(new MissingParam("r"))
         .flatMap(BcryptCost(_))
       salt <- phc.salt
-        .toRight(PhcError("Missing PhcSalt for BcryptSalt"))
+        .toRight(new MissingSalt())
         .flatMap(_.fromBase64NoPad)
         .flatMap(BcryptSalt.fromBytes)
       hash <- phc.hash
-        .toRight(PhcError("Missing PhcHash for BcryptHash"))
+        .toRight(new MissingHash())
         .flatMap(hash => BcryptHash.fromBytes(hash.bytes))
     } yield Bcrypt(version, cost, salt, hash)
 
@@ -103,7 +108,7 @@ object Bcrypt {
         .map { case (name, value) => s"$name = $value" }
         .mkString(s"Bcrypt(", ", ", ")")
 
-    override def toPhc: Either[PhcError, Phc] =
+    override def toPhc: Either[PhcException, Phc] =
       version.toPhc.map { phcVersion =>
         Phc.withHash(
           id = Bcrypt.phcId,
@@ -130,8 +135,8 @@ object Bcrypt {
   val phcId: PhcId =
     safe(PhcId("bcrypt"))
 
-  def parse(bcrypt: String): Either[Parser.Error, Bcrypt] =
-    parser.parseAll(bcrypt)
+  def parse(bcrypt: String): Either[PhcException, Bcrypt] =
+    parser.parseAll(bcrypt).left.map(new ParseError("the bcrypt string", _))
 
   implicit val bcryptHash: Hash[Bcrypt] =
     Hash.fromUniversalHashCode

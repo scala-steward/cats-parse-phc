@@ -20,11 +20,14 @@ package cats.parse.phc
 import cats.Hash
 import cats.Show
 import cats.parse.Parser
+import cats.parse.phc.PhcException.InvalidBcryptVersion
+import cats.parse.phc.PhcException.RejectedVersion
+import cats.parse.phc.PhcException.UnsupportedBcryptVersion
 
 sealed abstract class BcryptVersion {
   def value: String
 
-  def toPhc: Either[PhcError, PhcVersion]
+  def toPhc: Either[PhcException, PhcVersion]
 
   def show: String
 }
@@ -45,13 +48,13 @@ object BcryptVersion {
   val `2y`: BcryptVersion =
     BcryptVersionImpl("2y")(toPhc = PhcVersion("98"))
 
-  private def unsupported(version: String): Either[PhcError, PhcVersion] =
-    Left(PhcError(s"Unsupported BcryptVersion for PhcVersion: $version"))
+  private def unsupported(version: String): Either[PhcException, PhcVersion] =
+    Left(new UnsupportedBcryptVersion(version))
 
   private final case class BcryptVersionImpl(
     override val value: String
   )(
-    override val toPhc: Either[PhcError, PhcVersion]
+    override val toPhc: Either[PhcException, PhcVersion]
   ) extends BcryptVersion {
     override def show: String =
       value
@@ -60,14 +63,14 @@ object BcryptVersion {
       s"BcryptVersion($value)"
   }
 
-  def apply(version: String): Either[PhcError, BcryptVersion] =
+  def apply(version: String): Either[PhcException, BcryptVersion] =
     version match {
       case "2" => Right(`2`)
       case "2a" => Right(`2a`)
       case "2b" => Right(`2b`)
       case "2x" => Right(`2x`)
       case "2y" => Right(`2y`)
-      case _ => Left(PhcError(s"Invalid BcryptVersion: $version"))
+      case _ => Left(new InvalidBcryptVersion(version))
     }
 
   def unapply(version: BcryptVersion): Some[String] =
@@ -82,11 +85,11 @@ object BcryptVersion {
     * returned as 2b, while bcrypt versions 2 and 2x have no version
     * for [[PhcVersion]] and fail to convert.
     */
-  def fromPhc(version: PhcVersion): Either[PhcError, BcryptVersion] =
+  def fromPhc(version: PhcVersion): Either[PhcException, BcryptVersion] =
     version.value match {
       case "97" => Right(`2a`)
       case "98" => Right(`2b`)
-      case _ => Left(PhcError(s"Invalid BcryptVersion for PhcVersion: $version"))
+      case _ => Left(new RejectedVersion(version.value, List("97", "98")))
     }
 
   /**

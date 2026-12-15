@@ -20,6 +20,7 @@ package cats.parse.phc
 import cats.Hash
 import cats.Show
 import cats.parse.Parser
+import cats.parse.phc.PhcException.InvalidId
 
 sealed abstract class PhcId {
   def value: String
@@ -28,9 +29,9 @@ sealed abstract class PhcId {
 }
 
 object PhcId {
-  def apply(id: String): Either[PhcError, PhcId] =
+  def apply(id: String): Either[PhcException, PhcId] =
     if (isValidId(id)) Right(PhcIdImpl(id))
-    else Left(PhcError(s"Invalid PhcId: $id"))
+    else Left(new InvalidId(id))
 
   def unapply(id: PhcId): Some[String] =
     Some(id.value)

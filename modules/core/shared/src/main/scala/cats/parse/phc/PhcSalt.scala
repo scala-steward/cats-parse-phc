@@ -20,6 +20,7 @@ package cats.parse.phc
 import cats.Hash
 import cats.Show
 import cats.parse.Parser
+import cats.parse.phc.PhcException.InvalidSalt
 import scodec.bits.Bases.Alphabets.Base64NoPad
 import scodec.bits.ByteVector
 
@@ -30,7 +31,7 @@ sealed abstract class PhcSalt {
     * Return a new `ByteVector` by first decoding the
     * salt using Base64 encoding without `=` padding.
     */
-  def fromBase64NoPad: Either[PhcError, ByteVector]
+  def fromBase64NoPad: Either[PhcException, ByteVector]
 
   def show: String
 }
@@ -40,9 +41,10 @@ object PhcSalt {
   /**
     * Return a new [[PhcSalt]] from an encoded salt.
     */
-  def apply(salt: String): Either[PhcError, PhcSalt] =
+  def apply(salt: String): Either[PhcException, PhcSalt] =
     if (isValidSalt(salt)) Right(PhcSaltImpl(salt))
-    else Left(PhcError(s"Invalid PhcSalt: $salt"))
+    else if (salt.isEmpty) Left(new InvalidSalt("it is empty"))
+    else Left(new InvalidSalt("it has characters outside [a-zA-Z0-9/+.-]"))
 
   def unapply(salt: PhcSalt): Some[String] =
     Some(salt.value)
@@ -51,7 +53,7 @@ object PhcSalt {
     * Return a new [[PhcSalt]] by first encoding the
     * salt using Base64 encoding without `=` padding.
     */
-  def toBase64NoPad(salt: ByteVector): Either[PhcError, PhcSalt] =
+  def toBase64NoPad(salt: ByteVector): Either[PhcException, PhcSalt] =
     apply(salt.toBase64NoPad)
 
   private def isValidSalt(salt: String): Boolean =
@@ -63,10 +65,10 @@ object PhcSalt {
     )
 
   private final case class PhcSaltImpl(override val value: String) extends PhcSalt {
-    override def fromBase64NoPad: Either[PhcError, ByteVector] =
+    override def fromBase64NoPad: Either[PhcException, ByteVector] =
       ByteVector
         .fromBase64(value, Base64NoPad)
-        .toRight(PhcError(s"Failed Base64NoPad decoding: $value"))
+        .toRight(new InvalidSalt("it is not valid base64 without padding"))
 
     override def show: String =
       value

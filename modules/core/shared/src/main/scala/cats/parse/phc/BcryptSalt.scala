@@ -20,6 +20,7 @@ package cats.parse.phc
 import cats.Hash
 import cats.Show
 import cats.parse.Parser
+import cats.parse.phc.PhcException.InvalidBcryptSalt
 import scodec.bits.ByteVector
 
 sealed abstract class BcryptSalt {
@@ -33,23 +34,23 @@ sealed abstract class BcryptSalt {
 }
 
 object BcryptSalt {
-  def apply(salt: String): Either[PhcError, BcryptSalt] =
+  def apply(salt: String): Either[PhcException, BcryptSalt] =
     fromBcryptBase64(salt)
 
   def unapply(salt: BcryptSalt): Some[ByteVector] =
     Some(salt.bytes)
 
-  def fromBcryptBase64(salt: String): Either[PhcError, BcryptSalt] =
+  def fromBcryptBase64(salt: String): Either[PhcException, BcryptSalt] =
     if (salt.length == 22)
       ByteVector
         .fromBase64(salt, BcryptBase64Alphabet)
-        .toRight(PhcError(s"Invalid BcryptSalt: $salt"))
+        .toRight(new InvalidBcryptSalt("it is not valid bcrypt base64"))
         .flatMap(fromBytes)
-    else Left(PhcError(s"Invalid BcryptSalt: $salt"))
+    else Left(new InvalidBcryptSalt(s"expected 22 characters but got ${salt.length}"))
 
-  def fromBytes(bytes: ByteVector): Either[PhcError, BcryptSalt] =
+  def fromBytes(bytes: ByteVector): Either[PhcException, BcryptSalt] =
     if (bytes.size == 16L) Right(BcryptSaltImpl(bytes))
-    else Left(PhcError(s"Invalid BcryptSalt: $bytes"))
+    else Left(new InvalidBcryptSalt(s"expected 16 bytes but got ${bytes.size}"))
 
   private final case class BcryptSaltImpl(override val bytes: ByteVector) extends BcryptSalt {
     override def toBcryptBase64: String =

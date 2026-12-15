@@ -20,6 +20,7 @@ package cats.parse.phc
 import cats.Hash
 import cats.Show
 import cats.parse.Parser
+import cats.parse.phc.PhcException.InvalidBcryptHash
 import scodec.bits.ByteVector
 
 sealed abstract class BcryptHash {
@@ -33,23 +34,23 @@ sealed abstract class BcryptHash {
 }
 
 object BcryptHash {
-  def apply(hash: String): Either[PhcError, BcryptHash] =
+  def apply(hash: String): Either[PhcException, BcryptHash] =
     fromBcryptBase64(hash)
 
   def unapply(hash: BcryptHash): Some[ByteVector] =
     Some(hash.bytes)
 
-  def fromBcryptBase64(hash: String): Either[PhcError, BcryptHash] =
+  def fromBcryptBase64(hash: String): Either[PhcException, BcryptHash] =
     if (hash.length == 31)
       ByteVector
         .fromBase64(hash, BcryptBase64Alphabet)
-        .toRight(PhcError(s"Invalid BcryptHash: $hash"))
+        .toRight(new InvalidBcryptHash("it is not valid bcrypt base64"))
         .flatMap(fromBytes)
-    else Left(PhcError(s"Invalid BcryptHash: $hash"))
+    else Left(new InvalidBcryptHash(s"expected 31 characters but got ${hash.length}"))
 
-  def fromBytes(bytes: ByteVector): Either[PhcError, BcryptHash] =
+  def fromBytes(bytes: ByteVector): Either[PhcException, BcryptHash] =
     if (bytes.size == 23L) Right(BcryptHashImpl(bytes))
-    else Left(PhcError(s"Invalid BcryptHash: $bytes"))
+    else Left(new InvalidBcryptHash(s"expected 23 bytes but got ${bytes.size}"))
 
   private final case class BcryptHashImpl(override val bytes: ByteVector) extends BcryptHash {
     override def toBcryptBase64: String =

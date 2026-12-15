@@ -32,12 +32,12 @@ object PhcParamsSuite extends FunSuite {
     expect.same(Right(PhcParams.empty), PhcParams(List.empty)) &&
     expect.same(Right(params"a=1,b=2"), PhcParams(List(param"a=1", param"b=2"))) &&
     expect.same(
-      Left(PhcError("Duplicate PhcParam names: a, b")),
-      PhcParams(List(param"a=1", param"b=2", param"a=3", param"b=4"))
+      Left("the params have duplicate names [a,b]"),
+      PhcParams(List(param"a=1", param"b=2", param"a=3", param"b=4")).left.map(_.message)
     ) &&
     expect.same(
-      Left(PhcError("Duplicate PhcParam names: a")),
-      PhcParams(List(param"a=1", param"a=2", param"a=3"))
+      Left("the params have duplicate names [a]"),
+      PhcParams(List(param"a=1", param"a=2", param"a=3")).left.map(_.message)
     )
   }
 

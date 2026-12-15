@@ -20,6 +20,7 @@ package cats.parse.phc
 import cats.Hash
 import cats.Show
 import cats.parse.Parser
+import cats.parse.phc.PhcException.InvalidBcryptCost
 
 sealed abstract class BcryptCost {
   def value: Int
@@ -30,17 +31,17 @@ sealed abstract class BcryptCost {
 }
 
 object BcryptCost {
-  def apply(cost: String): Either[PhcError, BcryptCost] =
+  def apply(cost: String): Either[PhcException, BcryptCost] =
     cost.toIntOption
-      .toRight(PhcError(s"Invalid BcryptCost: $cost"))
+      .toRight(new InvalidBcryptCost(cost))
       .flatMap(fromInt)
 
   def unapply(cost: BcryptCost): Some[Int] =
     Some(cost.value)
 
-  def fromInt(cost: Int): Either[PhcError, BcryptCost] =
+  def fromInt(cost: Int): Either[PhcException, BcryptCost] =
     if (4 <= cost && cost <= 31) Right(BcryptCostImpl(cost))
-    else Left(PhcError(s"Invalid BcryptCost: $cost"))
+    else Left(new InvalidBcryptCost(cost.toString))
 
   private final case class BcryptCostImpl(override val value: Int) extends BcryptCost {
     override def show: String =

@@ -20,6 +20,9 @@ package cats.parse.phc
 import cats.Hash
 import cats.Show
 import cats.parse.Parser
+import cats.parse.phc.PhcException.InvalidParamName
+import cats.parse.phc.PhcException.InvalidParamValue
+import cats.parse.phc.PhcException.ParseError
 
 sealed abstract class PhcParam {
   def name: String
@@ -30,11 +33,11 @@ sealed abstract class PhcParam {
 }
 
 object PhcParam {
-  def apply(name: String, value: String): Either[PhcError, PhcParam] =
+  def apply(name: String, value: String): Either[PhcException, PhcParam] =
     if (isValidName(name))
       if (isValidValue(value)) Right(PhcParamImpl(name, value))
-      else Left(PhcError(s"Invalid PhcParam value: $value"))
-    else Left(PhcError(s"Invalid PhcParam name: $name"))
+      else Left(new InvalidParamValue(name, value))
+    else Left(new InvalidParamName(name))
 
   def unapply(param: PhcParam): Some[(String, String)] =
     Some((param.name, param.value))
@@ -83,8 +86,8 @@ object PhcParam {
     (name ~ value).mapFilter { case (name, value) => apply(name, value).toOption }
   }
 
-  def parse(param: String): Either[Parser.Error, PhcParam] =
-    parser.parseAll(param)
+  def parse(param: String): Either[PhcException, PhcParam] =
+    parser.parseAll(param).left.map(new ParseError("the param", _))
 
   implicit val phcParamHash: Hash[PhcParam] =
     Hash.fromUniversalHashCode

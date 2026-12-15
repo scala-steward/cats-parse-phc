@@ -23,7 +23,7 @@ package object phc {
     * Returns the right-hand side of the provided result,
     * under the assumption that it should always be safe.
     */
-  private[phc] def safe[A](result: Either[PhcError, A]): A =
+  private[phc] def safe[A](result: Either[PhcException, A]): A =
     result match {
       case Right(a) => a
       case Left(e) => throw new AssertionError("This should not happen", e)
