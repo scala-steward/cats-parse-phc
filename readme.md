@@ -74,7 +74,7 @@ phc.flatMap(Bcrypt.fromPhc) == bcrypt
 // Boolean = true
 ```
 
-PHC versions follow [`@phc/bcrypt`](https://github.com/simonepri/phc-bcrypt), where 97 and 98 are the character codes of `a` and `b`. Versions 2a and 2b convert losslessly, while 2y (the same algorithm as 2b) converts to 98 and back as 2b. Versions 2 and 2x cannot be converted to PHC string format.
+PHC versions follow [`@phc/bcrypt`](https://github.com/simonepri/phc-bcrypt), where 97 and 98 are the character codes of `a` and `b`. Versions 2a and 2b convert losslessly, while 2y (the same algorithm as 2b) converts to 98 and back as 2b. Versions 2 and 2x cannot be converted to PHC string format, and a missing PHC version is read as 2a, like `@phc/bcrypt` does.
 
 There is a `bcrypt` String-interpolator for compile-time parsing.
 
