@@ -108,7 +108,7 @@ object PhcSuite extends FunSuite {
 
   test("Phc.toString") {
     expect.same(
-      "Phc(id = PhcId(argon2id), version = Some(PhcVersion(19)), params = PhcParams(PhcParam(m=65536), PhcParam(t=2), PhcParam(p=1)), salt = Some(PhcSalt(gZiV/M1gPc22ElAH/Jh1Hw)), hash = Some(PhcHash(CWOrkoo7oJBQ/iyh7uJ0LO2aLEfrHwTWllSAxT0zRno)))",
+      "Phc(id = PhcId(argon2id), version = Some(PhcVersion(19)), params = PhcParams(PhcParam(m=65536), PhcParam(t=2), PhcParam(p=1)), salt = Some(PhcSalt(***)), hash = Some(PhcHash(***)))",
       phc"$$argon2id$$v=19$$m=65536,t=2,p=1$$gZiV/M1gPc22ElAH/Jh1Hw$$CWOrkoo7oJBQ/iyh7uJ0LO2aLEfrHwTWllSAxT0zRno".toString
     )
   }

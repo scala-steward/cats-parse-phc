@@ -68,7 +68,7 @@ object PhcHash {
       toBase64NoPad
 
     override def toString: String =
-      s"PhcHash($toBase64NoPad)"
+      "PhcHash(***)"
   }
 
   /**

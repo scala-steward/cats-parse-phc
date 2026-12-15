@@ -202,7 +202,7 @@ object BcryptSuite extends FunSuite {
 
   test("Bcrypt.toString") {
     expect.same(
-      "Bcrypt(version = BcryptVersion(2b), cost = BcryptCost(10), salt = BcryptSalt(69SrwAoAUNC5F.gtLEvrNO), hash = BcryptHash(N6VQ5EX89vNqLEqU655Oy9PeT/HRM/a))",
+      "Bcrypt(version = BcryptVersion(2b), cost = BcryptCost(10), salt = BcryptSalt(***), hash = BcryptHash(***))",
       bcrypt"$$2b$$10$$69SrwAoAUNC5F.gtLEvrNON6VQ5EX89vNqLEqU655Oy9PeT/HRM/a".toString
     )
   }
@@ -230,7 +230,7 @@ object BcryptSuite extends FunSuite {
 
   test("BcryptSalt.toString") {
     expect.same(
-      Right("BcryptSalt(69SrwAoAUNC5F.gtLEvrNO)"),
+      Right("BcryptSalt(***)"),
       BcryptSalt("69SrwAoAUNC5F.gtLEvrNO").map(_.toString)
     )
   }
@@ -244,7 +244,7 @@ object BcryptSuite extends FunSuite {
 
   test("BcryptHash.toString") {
     expect.same(
-      Right("BcryptHash(N6VQ5EX89vNqLEqU655Oy9PeT/HRM/a)"),
+      Right("BcryptHash(***)"),
       BcryptHash("N6VQ5EX89vNqLEqU655Oy9PeT/HRM/a").map(_.toString)
     )
   }

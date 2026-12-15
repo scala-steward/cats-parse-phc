@@ -46,7 +46,7 @@ object PhcSaltSuite extends SimpleIOSuite with Checkers {
   }
 
   pureTest("PhcSalt.toString") {
-    expect.same("PhcSalt(gZiV/M1gPc22ElAH/Jh1Hw)", salt"gZiV/M1gPc22ElAH/Jh1Hw".toString)
+    expect.same("PhcSalt(***)", salt"gZiV/M1gPc22ElAH/Jh1Hw".toString)
   }
 
   pureTest("PhcSalt.equality") {
