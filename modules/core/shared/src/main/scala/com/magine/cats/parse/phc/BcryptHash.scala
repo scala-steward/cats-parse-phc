@@ -33,7 +33,7 @@ sealed abstract case class BcryptHash(bytes: ByteVector) {
     s"BcryptHash($toBcryptBase64)"
 
   final def toPhc: PhcHash =
-    PhcHash.fromBytes(bytes)
+    safe(PhcHash.fromBytes(bytes))
 }
 
 object BcryptHash {
