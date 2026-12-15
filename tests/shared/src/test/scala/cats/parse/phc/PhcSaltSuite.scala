@@ -31,8 +31,8 @@ object PhcSaltSuite extends SimpleIOSuite with Checkers {
         Right(salt),
         ByteVector
           .encodeUtf8(salt)
-          .flatMap(PhcSalt.toBase64NoPad)
-          .flatMap(_.fromBase64NoPad)
+          .flatMap(PhcSalt.fromBytes)
+          .flatMap(_.toBytes)
           .flatMap(_.decodeUtf8)
       )
     }

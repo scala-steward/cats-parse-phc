@@ -31,7 +31,7 @@ sealed abstract class PhcSalt {
     * Return a new `ByteVector` by first decoding the
     * salt using Base64 encoding without `=` padding.
     */
-  def fromBase64NoPad: Either[PhcException, ByteVector]
+  def toBytes: Either[PhcException, ByteVector]
 
   def show: String
 }
@@ -51,10 +51,10 @@ object PhcSalt {
 
   /**
     * Return a new [[PhcSalt]] by first encoding the
-    * salt using Base64 encoding without `=` padding.
+    * bytes using Base64 encoding without `=` padding.
     */
-  def toBase64NoPad(salt: ByteVector): Either[PhcException, PhcSalt] =
-    apply(salt.toBase64NoPad)
+  def fromBytes(bytes: ByteVector): Either[PhcException, PhcSalt] =
+    apply(bytes.toBase64NoPad)
 
   private def isValidSalt(salt: String): Boolean =
     salt.nonEmpty && salt.forall(c =>
@@ -65,7 +65,7 @@ object PhcSalt {
     )
 
   private final case class PhcSaltImpl(override val value: String) extends PhcSalt {
-    override def fromBase64NoPad: Either[PhcException, ByteVector] =
+    override def toBytes: Either[PhcException, ByteVector] =
       ByteVector
         .fromBase64(value, Base64NoPad)
         .toRight(new InvalidSalt("it is not valid base64 without padding"))
