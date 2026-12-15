@@ -54,7 +54,7 @@ object PhcHashSuite extends SimpleIOSuite with Checkers {
   }
 
   pureTest("PhcHash.toString") {
-    expect.same("PhcHash(AQID)", hash"AQID".toString)
+    expect.same("PhcHash(***)", hash"AQID".toString)
   }
 
   pureTest("PhcHash.equality") {

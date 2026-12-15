@@ -60,7 +60,7 @@ object BcryptSalt {
       toBcryptBase64
 
     override def toString: String =
-      s"BcryptSalt($toBcryptBase64)"
+      "BcryptSalt(***)"
 
     override def toPhc: PhcSalt =
       safe(PhcSalt.fromBytes(bytes))

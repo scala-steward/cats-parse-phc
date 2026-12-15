@@ -60,7 +60,7 @@ object BcryptHash {
       toBcryptBase64
 
     override def toString: String =
-      s"BcryptHash($toBcryptBase64)"
+      "BcryptHash(***)"
 
     override def toPhc: PhcHash =
       safe(PhcHash.fromBytes(bytes))

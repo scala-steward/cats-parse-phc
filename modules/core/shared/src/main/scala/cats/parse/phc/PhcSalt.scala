@@ -74,7 +74,7 @@ object PhcSalt {
       value
 
     override def toString: String =
-      s"PhcSalt($value)"
+      "PhcSalt(***)"
   }
 
   /**
