@@ -41,7 +41,7 @@ object PhcParam {
     ) && name != "v"
 
   private def isValidValue(value: String): Boolean =
-    value.nonEmpty && value.forall(c =>
+    value.forall(c =>
       ('a' <= c && c <= 'z') ||
         ('A' <= c && c <= 'Z') ||
         ('0' <= c && c <= '9') ||
@@ -50,6 +50,8 @@ object PhcParam {
 
   /**
     * Parses a [[PhcParam]] with name and value separated by `=` (equals).
+    *
+    * The value may be empty (e.g. `a=`).
     */
   val parser: Parser[PhcParam] = {
     val name = Parser
@@ -59,7 +61,7 @@ object PhcParam {
 
     val value = Parser.char('=') *> Parser
       .charIn(('a' to 'z') ++ ('A' to 'Z') ++ ('0' to '9') ++ Seq('/', '+', '.', '-'))
-      .repAs[String]
+      .repAs0[String]
 
     (name ~ value).mapFilter { case (name, value) => apply(name, value).toOption }
   }

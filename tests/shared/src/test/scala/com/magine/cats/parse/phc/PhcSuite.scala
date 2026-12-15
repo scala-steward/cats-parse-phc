@@ -36,6 +36,9 @@ object PhcSuite extends FunSuite {
       "$argon2d$v=19$m=20,t=5,p=2$YWJjZGVmZ2g$+4w43jvuj098fzDQhf66chupETuLCTOIqQ",
       "$argon2id$v=19$m=32,t=3,p=4$YWJjZGVmZ2g$BHGzonyRk5fqnDzYc27Y4RaCJPQFjbGxvuXFLyQW",
       "$bcrypt$v=98$r=10$ZOz3nZnj9eKD7Npwm40d1w$XKFAAt31RXowEKMIHbyaECKcuzZlfj4",
+      "$x$a=,b=1$c2FsdA",
+      "$x$a=1,b=$c2FsdA",
+      "$x$a=",
     )
   }
 

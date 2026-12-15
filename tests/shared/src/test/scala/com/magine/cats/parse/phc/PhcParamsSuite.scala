@@ -24,6 +24,7 @@ object PhcParamsSuite extends FunSuite {
   test("PhcParams.syntax") {
     expect.eql(List.empty[PhcParam], params"") &&
     expect.eql(List(param"a=b"), params"a=b") &&
-    expect.eql(List(param"a=b", param"c=d"), params"a=b,c=d")
+    expect.eql(List(param"a=b", param"c=d"), params"a=b,c=d") &&
+    expect.eql(List(param"a=", param"b=1"), params"a=,b=1")
   }
 }
