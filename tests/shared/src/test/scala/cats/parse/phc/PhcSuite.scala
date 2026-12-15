@@ -112,4 +112,9 @@ object PhcSuite extends FunSuite {
       phc"$$argon2id$$v=19$$m=65536,t=2,p=1$$gZiV/M1gPc22ElAH/Jh1Hw$$CWOrkoo7oJBQ/iyh7uJ0LO2aLEfrHwTWllSAxT0zRno".toString
     )
   }
+
+  test("Phc.productPrefix") {
+    val product: Product with Serializable = phc"$$argon2id"
+    expect.same("Phc", product.productPrefix)
+  }
 }

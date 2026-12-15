@@ -24,7 +24,7 @@ import cats.parse.Parser0
 import cats.parse.phc.PhcException.DuplicateParamNames
 import cats.parse.phc.PhcException.ParseError
 
-sealed abstract class PhcParams {
+sealed abstract class PhcParams extends Product with Serializable {
   def toList: List[PhcParam]
 
   def get(name: String): Option[PhcParam]
@@ -55,6 +55,9 @@ object PhcParams {
 
     override def show: String =
       toList.map(_.show).mkString(",")
+
+    override def productPrefix: String =
+      "PhcParams"
 
     override def toString: String =
       toList.mkString("PhcParams(", ", ", ")")

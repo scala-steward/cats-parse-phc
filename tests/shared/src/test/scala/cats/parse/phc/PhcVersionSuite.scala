@@ -70,6 +70,11 @@ object PhcVersionSuite extends SimpleIOSuite with Checkers {
     expect.same("PhcVersion(19)", version"19".toString)
   }
 
+  pureTest("PhcVersion.productPrefix") {
+    val product: Product with Serializable = version"19"
+    expect.same("PhcVersion", product.productPrefix)
+  }
+
   pureTest("PhcVersion.equality") {
     expect.eql(version"19", version"19") &&
     expect(version"19" != version"1") &&

@@ -24,7 +24,7 @@ import cats.parse.phc.PhcException.InvalidParamName
 import cats.parse.phc.PhcException.InvalidParamValue
 import cats.parse.phc.PhcException.ParseError
 
-sealed abstract class PhcParam {
+sealed abstract class PhcParam extends Product with Serializable {
   def name: String
 
   def value: String
@@ -63,6 +63,9 @@ object PhcParam {
   ) extends PhcParam {
     override def show: String =
       s"$name=$value"
+
+    override def productPrefix: String =
+      "PhcParam"
 
     override def toString: String =
       s"PhcParam($name=$value)"

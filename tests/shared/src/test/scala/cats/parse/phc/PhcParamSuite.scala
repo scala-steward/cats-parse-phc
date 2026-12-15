@@ -40,6 +40,11 @@ object PhcParamSuite extends FunSuite {
     expect.same("PhcParam(a=)", param"a=".toString)
   }
 
+  test("PhcParam.productPrefix") {
+    val product: Product with Serializable = param"a=b"
+    expect.same("PhcParam", product.productPrefix)
+  }
+
   test("PhcParam.equality") {
     expect.eql(param"a=1", param"a=1") &&
     expect(param"a=1" != param"a=2") &&

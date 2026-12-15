@@ -207,8 +207,19 @@ object BcryptSuite extends FunSuite {
     )
   }
 
+  test("Bcrypt.productPrefix") {
+    val product: Product with Serializable =
+      bcrypt"$$2b$$10$$69SrwAoAUNC5F.gtLEvrNON6VQ5EX89vNqLEqU655Oy9PeT/HRM/a"
+    expect.same("Bcrypt", product.productPrefix)
+  }
+
   test("BcryptVersion.toString") {
     expect.same("BcryptVersion(2y)", BcryptVersion.`2y`.toString)
+  }
+
+  test("BcryptVersion.productPrefix") {
+    val product: Product with Serializable = BcryptVersion.`2y`
+    expect.same("BcryptVersion", product.productPrefix)
   }
 
   test("BcryptVersion.equality") {
@@ -220,6 +231,11 @@ object BcryptSuite extends FunSuite {
   test("BcryptCost.toString") {
     expect.same(Right("BcryptCost(4)"), BcryptCost.fromInt(4).map(_.toString)) &&
     expect.same(Right("BcryptCost(12)"), BcryptCost.fromInt(12).map(_.toString))
+  }
+
+  test("BcryptCost.productPrefix") {
+    val product: Either[PhcException, Product with Serializable] = BcryptCost.fromInt(4)
+    expect.same(Right("BcryptCost"), product.map(_.productPrefix))
   }
 
   test("BcryptCost.equality") {
@@ -235,6 +251,11 @@ object BcryptSuite extends FunSuite {
     )
   }
 
+  test("BcryptSalt.productPrefix") {
+    val product: Either[PhcException, Product with Serializable] = BcryptSalt("69SrwAoAUNC5F.gtLEvrNO")
+    expect.same(Right("BcryptSalt"), product.map(_.productPrefix))
+  }
+
   test("BcryptSalt.equality") {
     val salt = BcryptSalt("69SrwAoAUNC5F.gtLEvrNO")
     expect.same(salt, salt.flatMap(salt => BcryptSalt.fromBytes(salt.bytes))) &&
@@ -247,6 +268,12 @@ object BcryptSuite extends FunSuite {
       Right("BcryptHash(***)"),
       BcryptHash("N6VQ5EX89vNqLEqU655Oy9PeT/HRM/a").map(_.toString)
     )
+  }
+
+  test("BcryptHash.productPrefix") {
+    val product: Either[PhcException, Product with Serializable] =
+      BcryptHash("N6VQ5EX89vNqLEqU655Oy9PeT/HRM/a")
+    expect.same(Right("BcryptHash"), product.map(_.productPrefix))
   }
 
   test("BcryptHash.equality") {

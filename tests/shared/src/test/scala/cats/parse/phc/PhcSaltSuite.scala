@@ -49,6 +49,11 @@ object PhcSaltSuite extends SimpleIOSuite with Checkers {
     expect.same("PhcSalt(***)", salt"gZiV/M1gPc22ElAH/Jh1Hw".toString)
   }
 
+  pureTest("PhcSalt.productPrefix") {
+    val product: Product with Serializable = salt"gZiV/M1gPc22ElAH/Jh1Hw"
+    expect.same("PhcSalt", product.productPrefix)
+  }
+
   pureTest("PhcSalt.equality") {
     expect.eql(salt"gZiV/M1gPc22ElAH/Jh1Hw", salt"gZiV/M1gPc22ElAH/Jh1Hw") &&
     expect(salt"gZiV/M1gPc22ElAH/Jh1Hw" != salt"YWJjZGVmZ2g") &&

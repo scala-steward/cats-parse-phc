@@ -22,7 +22,7 @@ import cats.Show
 import cats.parse.Parser
 import cats.parse.phc.PhcException.InvalidId
 
-sealed abstract class PhcId {
+sealed abstract class PhcId extends Product with Serializable {
   def value: String
 
   def show: String
@@ -46,6 +46,9 @@ object PhcId {
   private final case class PhcIdImpl(override val value: String) extends PhcId {
     override def show: String =
       value
+
+    override def productPrefix: String =
+      "PhcId"
 
     override def toString: String =
       s"PhcId($value)"

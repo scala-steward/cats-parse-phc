@@ -23,7 +23,7 @@ import cats.parse.Parser
 import cats.parse.phc.PhcException.InvalidBcryptSalt
 import scodec.bits.ByteVector
 
-sealed abstract class BcryptSalt {
+sealed abstract class BcryptSalt extends Product with Serializable {
   def bytes: ByteVector
 
   def toBcryptBase64: String
@@ -58,6 +58,9 @@ object BcryptSalt {
 
     override def show: String =
       toBcryptBase64
+
+    override def productPrefix: String =
+      "BcryptSalt"
 
     override def toString: String =
       "BcryptSalt(***)"

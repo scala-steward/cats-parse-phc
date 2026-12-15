@@ -32,6 +32,11 @@ object PhcIdSuite extends FunSuite {
     expect.same("PhcId(argon2id)", id"argon2id".toString)
   }
 
+  test("PhcId.productPrefix") {
+    val product: Product with Serializable = id"argon2id"
+    expect.same("PhcId", product.productPrefix)
+  }
+
   test("PhcId.equality") {
     expect.eql(id"argon2id", id"argon2id") &&
     expect(id"argon2id" != id"argon2i") &&
