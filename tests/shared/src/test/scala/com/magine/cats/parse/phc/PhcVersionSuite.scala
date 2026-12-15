@@ -30,6 +30,16 @@ object PhcVersionSuite extends SimpleIOSuite with Checkers {
     )
   }
 
+  pureTest("PhcVersion.apply") {
+    expect(PhcVersion("0").isRight) &&
+    expect(PhcVersion("10").isRight) &&
+    expect(PhcVersion("").isLeft) &&
+    expect(PhcVersion("00").isLeft) &&
+    expect(PhcVersion("019").isLeft) &&
+    expect(PhcVersion("\u0661\u0669").isLeft) &&
+    expect(PhcVersion("\uFF11").isLeft)
+  }
+
   test("PhcVersion.fromInt.neg") {
     forall(Gen.negNum[Int])(version => expect(PhcVersion.fromInt(version).isLeft))
   }

@@ -28,10 +28,15 @@ sealed abstract case class PhcVersion(value: String) {
 
 object PhcVersion {
   def apply(version: String): Either[PhcError, PhcVersion] =
-    if (version.nonEmpty && version.forall(_.isDigit))
+    if (isValid(version))
       Right(new PhcVersion(version) {})
     else
       Left(PhcError(s"Invalid PhcVersion: $version"))
+
+  private def isValid(version: String): Boolean =
+    version.nonEmpty &&
+      version.forall(c => '0' <= c && c <= '9') &&
+      (version.length == 1 || version.charAt(0) != '0')
 
   def fromInt(version: Int): Either[PhcError, PhcVersion] =
     apply(version.toString)
@@ -41,6 +46,8 @@ object PhcVersion {
 
   /**
     * Parses a [[PhcVersion]] with leading `\$v=` identification.
+    *
+    * The version must not have leading zeros (e.g. `19`, not `019`).
     */
   val parser: Parser[PhcVersion] =
     Parser.string("$v=") *> Parser

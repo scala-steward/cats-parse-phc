@@ -39,7 +39,13 @@ object PhcSuite extends FunSuite {
       "$x$a=,b=1$c2FsdA",
       "$x$a=1,b=$c2FsdA",
       "$x$a=",
+      "$x$v=0$a=1",
     )
+  }
+
+  test("Phc.parse.versionLeadingZero") {
+    expect(Phc.parse("$x$v=019").isLeft) &&
+    expect(Phc.parse("$x$v=00$a=1").isLeft)
   }
 
   test("Phc.parse.duplicateParams") {
