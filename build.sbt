@@ -12,6 +12,7 @@ inThisBuild(
     developers := List(tlGitHubDev("vlovgr", "Viktor Rudebeck")),
     githubWorkflowJavaVersions := Seq(JavaSpec.temurin("17")),
     githubWorkflowTargetBranches := Seq("**"),
+    githubWorkflowOSes := Seq("ubuntu-latest"),
     licenses := Seq(License.Apache2),
     organization := "se.vlovgr",
     organizationName := "Viktor Rudebeck",
